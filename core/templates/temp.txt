@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block style %}
+    <link rel="stylesheet" href="{% static 'core/css/styles.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<h1>Content</h1>
+
+{% endblock %}

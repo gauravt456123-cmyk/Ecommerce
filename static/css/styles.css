@@ -1,0 +1,76 @@
+/* RESET */
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #f5f5f5;
+}
+
+/* NAVBAR */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 50px;
+    background-color: #1a1a1a;
+    color: white;
+}
+
+.cart-icon {
+    width: 28px;      /* adjust as needed */
+    height: 28px;
+    object-fit: contain;
+    cursor: pointer;
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: bold;
+    color: #D4AF37;
+}
+
+.nav-links a {
+    margin-left: 20px;
+    text-decoration: none;
+    color: white;
+    transition: 0.3s;
+}
+
+.nav-links a:hover {
+    color: #D4AF37;
+}
+
+
+/* FOOTER */
+.footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 50px;
+    background: #1a1a1a;
+    color: white;
+}
+
+/* LEFT */
+.footer-left h2 {
+    color: #D4AF37;
+    margin: 0;
+}
+
+/* CENTER */
+.footer-center {
+    text-align: center;
+}
+
+.footer-center p {
+    margin: 5px 0;
+}
+
+.footer-right a {
+    margin-left: 15px;
+    color: white;
+    text-decoration: none;
+}
+
+.footer-right a:hover {
+    color: #D4AF37;
+}

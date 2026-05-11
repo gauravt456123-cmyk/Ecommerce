@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block style %}
+    <link rel="stylesheet" href="{% static 'orders/css/style_order_review.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container order-review-container">
+
+    <!-- 🔹 Page Title -->
+    <h2 class="page-title">Order Review</h2>
+
+    <div class="order-grid">
+
+        <!-- 🛒 LEFT: Cart Items -->
+        <div class="order-items">
+
+            <h3>Items</h3>
+
+            {% for item in cart_items %}
+            <div class="item-card">
+                <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+
+                <div class="item-info">
+                    <h4>{{ item.product.name }}</h4>
+                    <p>Quantity: {{ item.quantity }}</p>
+                    <p>Price: ₹{{ item.product.price }}</p>
+                </div>
+
+                <div class="item-total">
+                    ₹{{ item.total_price }}
+                </div>
+            </div>
+            {% empty %}
+            <p>No items in cart.</p>
+            {% endfor %}
+
+        </div>
+
+        <!-- 💳 RIGHT: Summary -->
+        <div class="order-summary">
+
+            <!-- 🏠 Address -->
+            <div class="summary-box">
+                <h3>Delivery Address</h3>
+                <p>{{ address.name }}</p>
+                <p>{{ address.street }}</p>
+                <p>{{ address.city }}, {{ address.state }}</p>
+                <p>{{ address.pincode }}</p>
+
+                <a href="{% url 'select_address' %}" class="change-link">
+                    Change Address
+                </a>
+            </div>
+
+            <!-- 🎟️ Coupon -->
+            <div class="summary-box">
+                <h3>Apply Coupon</h3>
+
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="coupon-box">
+                        <input type="text" name="coupon" placeholder="Enter coupon code">
+                        <button type="submit">Apply</button>
+                    </div>
+                </form>
+
+                {% if discount %}
+                <p class="success-msg">Coupon applied! ₹{{ discount }} off</p>
+                {% endif %}
+            </div>
+
+            <!-- 💰 Price Details -->
+            <div class="summary-box">
+                <h3>Price Details</h3>
+
+                <div class="price-row">
+                    <span>Total</span>
+                    <span>₹{{ total_price }}</span>
+                </div>
+
+                <div class="price-row discount">
+                    <span>Discount</span>
+                    <span>- ₹{{ discount }}</span>
+                </div>
+
+                <hr>
+
+                <div class="price-row final">
+                    <span>Final Price</span>
+                    <span>₹{{ final_price }}</span>
+                </div>
+
+                <a href="{% url 'place_order' %}" class="place-order-btn">
+                    Place Order
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

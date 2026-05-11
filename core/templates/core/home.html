@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block style%}
+    <link rel="stylesheet" href="{% static 'core/css/style_home.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO SECTION -->
+<section class="hero">
+    <div class="hero-overlay">
+        <div class="hero-content">
+            <h2>Live Prices</h2>
+
+            <div class="price-box">
+                <p>Gold</p>
+                <span>₹ 6,500 / gram</span>
+            </div>
+
+            <div class="price-box">
+                <p>Silver</p>
+                <span>₹ 80 / gram</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- MOST LOVED ITEMS -->
+<section class="most-loved">
+    <h2>Most Loved Items</h2>
+
+    <div class="product-container">
+        <div class="product-card">
+            <img src="{% static 'core/images/gold_coin.jpg' %}" alt="Product">
+            <h3>Gold Coin 10g</h3>
+            <p>₹ 165,000</p>
+        </div>
+
+        <div class="product-card">
+            <img src="{% static 'core/images/silver_coin.jpg' %}" alt="Product">
+            <h3>Silver Coin 20g</h3>
+            <p>₹ 1,600</p>
+        </div>
+
+        <div class="product-card">
+            <img src="{% static 'core/images/laxmi_mata_idol.jpg' %}" alt="Product">
+            <h3>Laxmi Mata Idol 70g</h3>
+            <p>₹ 11,32,500</p>
+        </div>
+    </div>
+</section>
+
+<!-- WHY CHOOSE SECTION -->
+<section class="why">
+    <h2>Why Choose Goldify</h2>
+
+    <div class="why-container">
+        <div class="why-card">
+            <h3>100% Purity</h3>
+            <p>Certified gold and silver coins.</p>
+        </div>
+
+        <div class="why-card">
+            <h3>Secure Payment</h3>
+            <p>Safe and encrypted transactions.</p>
+        </div>
+
+        <div class="why-card">
+            <h3>Fast Delivery</h3>
+            <p>Quick and insured shipping.</p>
+        </div>
+    </div>
+</section>
+
+
+{% endblock %}

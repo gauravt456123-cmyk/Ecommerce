@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block style %}
+    <link rel="stylesheet" href="{% static 'core/css/style_faqs.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="faq-section">
+    <h1 class="faq-title">FAQ's</h1>
+
+    <div class="faq-container">
+
+        <!-- FAQ ITEM -->
+        <div class="faq-item">
+            <div class="faq-question">
+                <span>What is the purity of gold coins?</span>
+                <span class="icon">+</span>
+            </div>
+            <div class="faq-answer">
+                All our gold coins are 24K with 99.9% purity and certified.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-question">
+                <span>How is delivery handled?</span>
+                <span class="icon">+</span>
+                </div>
+            <div class="faq-answer">
+                We provide insured and secure delivery across India.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-question">
+                <span>What payment methods are accepted?</span>
+                <span class="icon">+</span>
+                </div>
+            <div class="faq-answer">
+                We accept UPI, credit/debit cards, and net banking.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-question">
+                <span>Can I return my order?</span>
+                <span class="icon">+</span>
+            </div>
+            <div class="faq-answer">
+                Returns are allowed under specific conditions. Please check our return policy.
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- JS -->
+<script>
+    const questions = document.querySelectorAll(".faq-question");
+
+    questions.forEach(q => {
+        q.addEventListener("click", () => {
+            const answer = q.nextElementSibling;
+
+            // close others
+            document.querySelectorAll(".faq-answer").forEach(a => {
+                if (a !== answer) {
+                    a.style.display = "none";
+                }
+            });
+
+            // toggle current
+            answer.style.display =
+                answer.style.display === "block" ? "none" : "block";
+        });
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,47 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head> 
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Address</title>
+    <link rel="stylesheet" href="{% static 'orders/css/style_select_address.css' %}">
+</head>
+<body>
+
+    <!-- 🔙 Back Button -->
+    <div class="top-bar">
+        <button onclick="history.back()" class="back-btn">← Back</button>
+        <h2>Select Delivery Address</h2>
+    </div>
+
+    <div class="container">
+        <form method="POST">
+            {% csrf_token %}
+
+            {% for address in addresses %}
+                <label class="address-card">
+                    <input type="radio" name="address" value="{{ address.id }}" {% if forloop.first %}checked{% endif %}>
+
+                    <div class="address-details">
+                        <p class="name">{{ address.house_number }}</p>
+                        <p>{{ address.locality }}</p>
+                        <p>{{ address.city }}, {{ address.state }}</p>
+                        <p>{{ address.pincode }}</p>
+                        <p class="phone">📞 {{ address.delivery_phone }}</p>
+                    </div>
+                </label>
+            {% empty %}
+                <p>No saved addresses found.</p>
+            {% endfor %}
+
+            <button type="submit" class="deliver-btn">Deliver Here</button>
+        </form>
+
+        <div class="add-address">
+            <a href="{% url 'add_address' %}">+ Add New Address</a>
+        </div>
+    </div>
+
+</body>
+</html>

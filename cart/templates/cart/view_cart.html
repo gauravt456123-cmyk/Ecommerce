@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block style %}
+    <link rel="stylesheet" href="{% static 'cart/css/style_view_cart.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<h2 class="cart-title">Your Cart</h2>
+
+{% if cart and cart.items.all %}
+    <div class="cart-container">
+
+        {% for item in cart.items.all %}
+        <div class="cart-item">
+            
+            <!-- Product Image -->
+            <img src="{{ item.product.images.first.image.url }}" class="cart-img">
+
+            <!-- Product Info -->
+            <div class="cart-details">
+                <h3>{{ item.product.name }}</h3>
+                <p>₹{{ item.product.price }}</p>
+            </div>
+
+            <!-- Quantity Controls -->
+            <div class="quantity-box">
+                <a href="{% url 'decrease_quantity' item.product.id %}" class="qty-btn">−</a>
+                <input type="text" value="{{ item.quantity }}" readonly class="qty-input">
+                <a href="{% url 'increase_quantity' item.product.id %}" class="qty-btn">+</a>
+            </div>
+
+            <!-- Total -->
+            <div class="item-total">
+                ₹{{ item.total_price }}
+            </div>
+
+        </div>
+        {% endfor %}
+
+        <!-- Cart Total -->
+        <div class="cart-summary">
+            <h3>Total: ₹{{ cart.total_price }}</h3>
+            
+            <a href="{% url 'select_address' %}" class="checkout-btn">
+                Proceed to Checkout
+            </a>
+        </div>
+    </div>
+
+{% else %}
+    <p class="empty-cart">Your cart is empty 🛒</p>
+{% endif %}
+
+{% endblock %}

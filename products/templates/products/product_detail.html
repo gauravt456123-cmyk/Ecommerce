@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block style %}
+    <link rel="stylesheet" href="{% static 'products/css/style_product_details.css' %}">
+{% endblock %}
+
+{% block content %}
+
+
+<div class="product-container">
+
+    <!-- LEFT: Image Gallery -->
+    <div class="gallery">
+
+        <div class="thumbnails">
+            {% for img in product.images.all %}
+                <img src="{{ img.image.url }}" class="thumb">
+            {% endfor %}
+        </div>
+
+        <div class="main-image">
+            {% if product.images.first %}
+                <img src="{{ product.images.first.image.url }}" id="mainImage">
+            {% endif %}
+        </div>
+
+    </div>
+
+    <!-- RIGHT: Product Details -->
+    <div class="details">
+
+        <h1>{{ product.name }}</h1>
+
+        <p class="price">₹ {{ product.price }}</p>
+        <p class="tax">Tax included</p>
+
+        <p class="short-desc">{{ product.description|truncatewords:20 }}</p>
+
+ <div class="cart-wrapper">
+    
+    {% if cart_item %}
+        <div class="cart-control show">
+            <div class="quantity-box">
+                <a href="{% url 'decrease_quantity' product.id %}" class="qty-btn">−</a>
+                <input type="text" value="{{ cart_item.quantity }}" readonly class="qty-input">
+                <a href="{% url 'increase_quantity' product.id %}" class="qty-btn">+</a>
+            </div>
+            <button class="cart-added">Added ✓</button>
+        </div>
+    {% else %}
+        <form method="POST" action="{% url 'add_to_cart' product.id %}" class="add-cart-form show">
+            {% csrf_token %}
+            <button class="cart-btn">Add to Cart</button>
+        </form>
+    {% endif %}
+
+</div>
+
+        <!-- Extra Info -->
+        <div class="meta">
+            <p><strong>Category:</strong> {{ product.category }}</p>
+            <p><strong>Weight:</strong> {{ product.weight }} g</p>
+            <p><strong>Purity:</strong> {{ product.purity }}</p>
+            <p><strong>Karat:</strong> {{ product.karat }}</p>
+            <p><strong>Brand:</strong> {{ product.brand }}</p>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Tabs Section -->
+<div class="tabs">
+
+    <div class="tab-buttons">
+        <button onclick="showTab('desc')">Description</button>
+        <button onclick="showTab('details')">Product Details</button>
+    </div>
+
+    <div id="desc" class="tab-content active">
+        <p>{{ product.description }}</p>
+    </div>
+
+    <div id="details" class="tab-content">
+        <p><strong>Purpose:</strong> {{ product.purpose }}</p>
+    </div>
+
+</div>
+
+
+
+{% endblock %}
+
+{% block script %}
+<script>
+    // Thumbnail click change image
+    document.querySelectorAll('.thumb').forEach(img => {
+        img.addEventListener('click', function() {
+            document.getElementById('mainImage').src = this.src;
+        });
+    });
+
+    // Tabs
+    function showTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(tab => {
+            tab.classList.remove('active');
+        });
+        document.getElementById(tabId).classList.add('active');
+    }
+</script>
+{% endblock %}

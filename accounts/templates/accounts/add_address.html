@@ -1,0 +1,45 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Address</title>
+    <link rel="stylesheet" href="{% static 'accounts/css/style_add_address.css' %}">
+</head>
+<body>
+
+    <!-- 🔙 Top Bar -->
+    <div class="top-bar">
+        <button onclick="history.back()" class="back-btn">← Back</button>
+        <h2>Add New Address</h2>
+    </div>
+
+    <div class="container">
+        <form method="POST" class="address-form">
+            {% csrf_token %}
+
+            <label>Phone Number</label>
+            <input type="text" name="delivery_phone" required>
+
+            <label>House / Flat No.</label>
+            <input type="text" name="house_number" required>
+
+            <label>Locality / Area</label>
+            <input type="text" name="locality" required>
+
+            <label>City</label>
+            <input type="text" name="city" required>
+
+            <label>State</label>
+            <input type="text" name="state" required>
+
+            <label>Pincode</label>
+            <input type="text" name="pincode" required>
+
+            <button type="submit" class="save-btn">Save Address</button>
+        </form>
+    </div>
+
+</body>
+</html>

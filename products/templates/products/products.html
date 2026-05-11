@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block style %}
+    <link rel="stylesheet" href="{% static 'products/css/style_products.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="product-page">
+    <h1 class="product-title">Our Products</h1>
+
+    <div class="product-grid">
+        {% for product in products %}
+
+        <!-- PRODUCT CARD -->
+        <a href="{% url 'product_detail' product.id %}" class="product-card-link">
+        <div class="product-card">
+            <img src="{{ product.images.first.image.url }}" alt="{{product.name}}">
+            <h3>{{product.name}}</h3>
+            <p>₹ {{ product.price }}</p>
+        </div>
+        </a>
+
+        {% endfor %}
+
+    </div>
+</section>
+
+{% endblock %}
