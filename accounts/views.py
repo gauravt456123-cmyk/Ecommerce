@@ -1,8 +1,9 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login, authenticate,logout
 from django.contrib import messages
 from .models import User,Address
 import random
+from django.contrib.auth.decorators import login_required
 
 
 def register_view(request):
@@ -69,7 +70,6 @@ def verify_otp_view(request):
 
     return render(request, 'accounts/verify_otp.html')
 
-
 def login_view(request):
     if request.method == 'POST':
         identifier = request.POST.get('identifier')
@@ -90,7 +90,7 @@ def login_view(request):
         except User.DoesNotExist:
             user = None
 
-        if user is not None:
+        if user is not None and not user.is_staff:
             login(request, user)
             return redirect('home')
         else:
@@ -99,31 +99,83 @@ def login_view(request):
 
     return render(request, 'accounts/login.html')
 
-
 def logout_view(request):
     logout(request)
     return redirect('home')
 
-
 def add_address(request):
+    next_url = request.POST.get('next') or request.GET.get('next') or 'my_profile'
+
     if request.method == "POST":
-        delivery_phone = request.POST.get("delivery_phone")
-        house_number = request.POST.get("house_number")
-        locality = request.POST.get("locality")
-        city = request.POST.get("city")
-        state = request.POST.get("state")
-        pincode = request.POST.get("pincode")
+        house_number   = request.POST.get('house_number',   '').strip()
+        locality       = request.POST.get('locality',       '').strip()
+        city           = request.POST.get('city',           '').strip()
+        state          = request.POST.get('state',          '').strip()
+        pincode        = request.POST.get('pincode',        '').strip()
+        delivery_phone = request.POST.get('delivery_phone', '').strip()
+
+        if not all([house_number, locality, city, state, pincode, delivery_phone]):
+            messages.error(request, 'All address fields are required.')
+            return redirect(next_url)
+
+        if len(pincode) != 6 or not pincode.isdigit():
+            messages.error(request, 'PIN code must be exactly 6 digits.')
+            return redirect(next_url)
 
         Address.objects.create(
             user=request.user,
-            delivery_phone=delivery_phone,
             house_number=house_number,
             locality=locality,
             city=city,
             state=state,
-            pincode=pincode
+            pincode=pincode,
+            delivery_phone=delivery_phone,
         )
-
-        return redirect('select_address')  # back to address list
+        messages.success(request, 'Address saved successfully.')
+        return redirect(next_url)
 
     return render(request, "accounts/add_address.html")
+
+
+@login_required
+def my_profile(request):
+    user = request.user
+
+    if request.method == 'POST':
+        form_type = request.POST.get('form_type')
+
+        # ── Handle personal info update ───────────────────────
+        if form_type == 'personal':
+            first_name = request.POST.get('first_name', '').strip()
+            last_name  = request.POST.get('last_name',  '').strip()
+
+            if not first_name or not last_name:
+                messages.error(request, 'First name and last name are required.')
+                return redirect('my_profile')
+
+            user.first_name = first_name
+            user.last_name  = last_name
+            user.save(update_fields=['first_name', 'last_name'])
+
+            messages.success(request, 'Profile updated successfully.')
+            return redirect('my_profile')
+
+
+    # ── GET: render page ──────────────────────────────────────
+    addresses = Address.objects.filter(user=user)
+
+    context = {
+        'addresses': addresses,
+    }
+    return render(request, 'accounts/profile.html', context)
+
+
+@login_required
+def delete_address(request, address_id):
+    address = get_object_or_404(Address, id=address_id, user=request.user)
+
+    if request.method == 'POST':
+        address.delete()
+        messages.success(request, 'Address removed.')
+
+    return redirect('my_profile')

@@ -1,47 +1,144 @@
+{% extends 'base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head> 
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Select Address</title>
+
+{% block style %}
     <link rel="stylesheet" href="{% static 'orders/css/style_select_address.css' %}">
-</head>
-<body>
+{% endblock %}
 
-    <!-- 🔙 Back Button -->
-    <div class="top-bar">
-        <button onclick="history.back()" class="back-btn">← Back</button>
-        <h2>Select Delivery Address</h2>
-    </div>
+{% block content %}
 
-    <div class="container">
-        <form method="POST">
-            {% csrf_token %}
-
-            {% for address in addresses %}
-                <label class="address-card">
-                    <input type="radio" name="address" value="{{ address.id }}" {% if forloop.first %}checked{% endif %}>
-
-                    <div class="address-details">
-                        <p class="name">{{ address.house_number }}</p>
-                        <p>{{ address.locality }}</p>
-                        <p>{{ address.city }}, {{ address.state }}</p>
-                        <p>{{ address.pincode }}</p>
-                        <p class="phone">📞 {{ address.delivery_phone }}</p>
-                    </div>
-                </label>
-            {% empty %}
-                <p>No saved addresses found.</p>
-            {% endfor %}
-
-            <button type="submit" class="deliver-btn">Deliver Here</button>
-        </form>
-
-        <div class="add-address">
-            <a href="{% url 'add_address' %}">+ Add New Address</a>
+<!-- ═══════════════════════════════════════
+     PAGE HEADER
+═══════════════════════════════════════ -->
+<section class="addr-hero">
+    <div class="addr-hero__glow" aria-hidden="true"></div>
+    <div class="addr-hero__inner">
+        <div class="addr-hero__label-row" aria-hidden="true">
+            <span class="section-rule"></span>
+            <span class="section-eyebrow">Checkout</span>
+            <span class="section-rule"></span>
         </div>
+        <h1 class="addr-hero__heading">Select Delivery Address</h1>
+        <p class="addr-hero__sub">Choose where you'd like your order delivered.</p>
     </div>
+    <div class="addr-hero__rule" aria-hidden="true"></div>
+</section>
 
-</body>
-</html>
+<!-- ═══════════════════════════════════════
+     MAIN CONTENT
+═══════════════════════════════════════ -->
+<section class="addr-section">
+    <div class="addr-section__inner">
+
+        <!-- Back button -->
+        <button onclick="history.back()" class="back-btn" type="button" aria-label="Go back">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M12 5l-5 5 5 5"/>
+            </svg>
+            Back
+        </button>
+
+        <div class="addr-layout">
+
+            <!-- ── LEFT: Address list ── -->
+            <form method="POST" class="addr-form" id="addrForm">
+                {% csrf_token %}
+
+                <div class="addr-list">
+                    {% for address in addresses %}
+                    <label class="address-card" for="addr-{{ address.id }}">
+                        <input
+                            type="radio"
+                            name="address"
+                            value="{{ address.id }}"
+                            id="addr-{{ address.id }}"
+                            {% if forloop.first %}checked{% endif %}
+                        >
+                        <div class="address-card__inner">
+                            <div class="address-card__check" aria-hidden="true">
+                                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="3 8 6.5 11.5 13 5"/>
+                                </svg>
+                            </div>
+                            <div class="address-details">
+                                <p class="address-details__name">{{ address.house_number }}</p>
+                                <p class="address-details__line">{{ address.locality }}</p>
+                                <p class="address-details__line">{{ address.city }}, {{ address.state }}</p>
+                                <p class="address-details__line">{{ address.pincode }}</p>
+                                <p class="address-details__phone">
+                                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 2h3l1.5 3.5-1.5 1a8 8 0 004 4l1-1.5L13.5 10.5v3A1.5 1.5 0 0112 15 11 11 0 011 4 1.5 1.5 0 012 2z"/></svg>
+                                    {{ address.delivery_phone }}
+                                </p>
+                            </div>
+                        </div>
+                    </label>
+                    {% empty %}
+                    <div class="addr-empty">
+                        <div class="addr-empty__icon" aria-hidden="true">
+                            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1">
+                                <path d="M24 4C16.268 4 10 10.268 10 18c0 10 14 26 14 26S38 28 38 18c0-7.732-6.268-14-14-14z"/>
+                                <circle cx="24" cy="18" r="4"/>
+                            </svg>
+                        </div>
+                        <p class="addr-empty__text">No saved addresses found.</p>
+                        <p class="addr-empty__sub">Add a delivery address to continue.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                {% if addresses %}
+                <button type="submit" class="deliver-btn">
+                    Deliver Here
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                        <path d="M4 10h12M11 5l5 5-5 5"/>
+                    </svg>
+                </button>
+                {% endif %}
+
+            </form>
+
+            <!-- ── RIGHT: Add address + info sidebar ── -->
+            <aside class="addr-sidebar">
+
+                <div class="addr-sidebar__card">
+                    <h2 class="addr-sidebar__heading">Add New Address</h2>
+                    <p class="addr-sidebar__sub">Save a new delivery location to your account.</p>
+                    <a href="{% url 'add_address' %}?next=select_address" class="add-address-btn">
+                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                            <line x1="10" y1="4" x2="10" y2="16"/>
+                            <line x1="4" y1="10" x2="16" y2="10"/>
+                        </svg>
+                        Add New Address
+                    </a>
+                </div>
+
+                <div class="addr-sidebar__info">
+                    <h3 class="addr-sidebar__info-heading">Delivery Information</h3>
+                    <ul class="addr-sidebar__info-list">
+                        <li>
+                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M8 1l1.2 3.5H13l-3 2.2 1.2 3.5L8 8.2 4.8 10.2 6 6.7 3 4.5h3.8z"/></svg>
+                            BIS hallmark certified delivery
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M8 1l7 4v5a7 7 0 01-14 0V5z"/></svg>
+                            Fully insured shipment
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="7"/><path d="M8 5v4l2.5 2"/></svg>
+                            3–5 business day delivery
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="1" y="4" width="14" height="10" rx="1.5"/><path d="M1 7h14"/></svg>
+                            Free shipping on all orders
+                        </li>
+                    </ul>
+                </div>
+
+            </aside>
+
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block style %}
+<link rel="stylesheet" href="{% static 'orders/css/style_order_detail.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<!-- ═══════════════════════════════════════
+     PAGE HERO
+═══════════════════════════════════════ -->
+<section class="od-hero">
+    <div class="od-hero__glow" aria-hidden="true"></div>
+    <div class="od-hero__inner">
+        <button onclick="history.back()" class="back-btn" type="button">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M12 5l-5 5 5 5"/>
+            </svg>
+            My Orders
+        </button>
+        <div class="od-hero__label-row" aria-hidden="true">
+            <span class="section-rule"></span>
+            <span class="section-eyebrow">Order #{{ order.id }}</span>
+            <span class="section-rule"></span>
+        </div>
+        <h1 class="od-hero__heading">Order Details</h1>
+        <p class="od-hero__sub">Placed on {{ order.order_date|date:"l, d F Y" }}</p>
+    </div>
+    <div class="od-hero__rule" aria-hidden="true"></div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     CONTENT
+═══════════════════════════════════════ -->
+<section class="od-section">
+    <div class="od-section__inner">
+
+        <!-- Status tracker -->
+        <div class="od-tracker">
+            {% with status=order.status %}
+            <div class="tracker-step {% if status in 'Pending,Processing,Confirmed,Shipped,Delivered' %}tracker-step--done{% endif %}">
+                <div class="tracker-step__dot">
+                    <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="2 7 5.5 10.5 12 4"/></svg>
+                </div>
+                <span class="tracker-step__label">Confirmed</span>
+            </div>
+            <div class="tracker-step__line {% if status in 'Processing,Confirmed,Shipped,Delivered' %}tracker-step__line--done{% endif %}" aria-hidden="true"></div>
+            <div class="tracker-step {% if status in 'Processing,Shipped,Delivered' %}tracker-step--done{% elif status == 'Pending' %}{% else %}{% endif %}">
+                <div class="tracker-step__dot">
+                    <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="2 7 5.5 10.5 12 4"/></svg>
+                </div>
+                <span class="tracker-step__label">Processing</span>
+            </div>
+            <div class="tracker-step__line {% if status in 'Shipped,Delivered' %}tracker-step__line--done{% endif %}" aria-hidden="true"></div>
+            <div class="tracker-step {% if status in 'Shipped,Delivered' %}tracker-step--done{% endif %}">
+                <div class="tracker-step__dot">
+                    <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="2 7 5.5 10.5 12 4"/></svg>
+                </div>
+                <span class="tracker-step__label">Shipped</span>
+            </div>
+            <div class="tracker-step__line {% if status == 'Delivered' %}tracker-step__line--done{% endif %}" aria-hidden="true"></div>
+            <div class="tracker-step {% if status == 'Delivered' %}tracker-step--done{% endif %}">
+                <div class="tracker-step__dot">
+                    <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="2 7 5.5 10.5 12 4"/></svg>
+                </div>
+                <span class="tracker-step__label">Delivered</span>
+            </div>
+            {% endwith %}
+        </div>
+
+        {% if order.status == 'Cancelled' %}
+        <div class="od-cancelled-banner">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8"/><line x1="7" y1="7" x2="13" y2="13"/><line x1="13" y1="7" x2="7" y2="13"/></svg>
+            This order was cancelled.
+        </div>
+        {% endif %}
+
+        <div class="od-grid">
+
+            <!-- ── LEFT: Items + Price ── -->
+            <div class="od-left">
+
+                <!-- Items -->
+                <div class="od-card">
+                    <div class="od-card__header">
+                        <h2 class="od-card__title">
+                            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 4h12l-1.5 8H4.5z"/><circle cx="7" cy="15" r="1"/><circle cx="12" cy="15" r="1"/></svg>
+                            Items Ordered
+                        </h2>
+                    </div>
+                    <div class="od-card__body od-card__body--flush">
+                        {% for item in order.items.all %}
+                        <div class="od-item">
+                            <div class="od-item__img-wrap">
+                                {% if item.product.images.first %}
+                                    <img src="{{ item.product.images.first.image.url }}" alt="{{ item.product.name }}" loading="lazy">
+                                {% endif %}
+                            </div>
+                            <div class="od-item__info">
+                                <a href="{% url 'product_detail' item.product.id %}" class="od-item__name">
+                                    {{ item.product.name }}
+                                </a>
+                                <span class="od-item__meta">Qty: {{ item.quantity }} &nbsp;·&nbsp; ₹ {{ item.price }} / pc</span>
+                            </div>
+                            <div class="od-item__total">₹ {{ item.total_price }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Price breakdown -->
+                <div class="od-card">
+                    <div class="od-card__header">
+                        <h2 class="od-card__title">
+                            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="9" cy="9" r="8"/><path d="M6 9h6M9 6v6"/></svg>
+                            Price Breakdown
+                        </h2>
+                    </div>
+                    <div class="od-card__body">
+                        <div class="od-price-row">
+                            <span>Subtotal</span>
+                            <span>₹ {{ order.total_amount }}</span>
+                        </div>
+                        {% if order.discount_amount %}
+                        <div class="od-price-row od-price-row--discount">
+                            <span>Discount{% if order.coupon %} ({{ order.coupon }}){% endif %}</span>
+                            <span>− ₹ {{ order.discount_amount }}</span>
+                        </div>
+                        {% endif %}
+                        <div class="od-price-row">
+                            <span>Shipping</span>
+                            <span class="od-price-free">Free</span>
+                        </div>
+                        <div class="od-price-divider" aria-hidden="true"></div>
+                        <div class="od-price-row od-price-row--final">
+                            <span>Total Paid</span>
+                            <span>₹ {{ order.final_amount }}</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ── RIGHT: Address + Payment ── -->
+            <div class="od-right">
+
+                <!-- Delivery address -->
+                <div class="od-card">
+                    <div class="od-card__header">
+                        <h2 class="od-card__title">
+                            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M9 1C5.686 1 3 3.686 3 7c0 4.5 6 10 6 10S15 11.5 15 7c0-3.314-2.686-6-6-6z"/><circle cx="9" cy="7" r="2"/></svg>
+                            Delivery Address
+                        </h2>
+                    </div>
+                    <div class="od-card__body">
+                        {% if order.address %}
+                        <p class="od-address__name">{{ order.address.house_number }}</p>
+                        <p class="od-address__line">{{ order.address.locality }}</p>
+                        <p class="od-address__line">{{ order.address.city }}, {{ order.address.state }}</p>
+                        <p class="od-address__line">{{ order.address.pincode }}</p>
+                        <p class="od-address__phone">
+                            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 2h3l1.5 3.5-1.5 1a8 8 0 004 4l1-1.5L13.5 10.5v3A1.5 1.5 0 0112 15 11 11 0 011 4 1.5 1.5 0 012 2z"/></svg>
+                            {{ order.address.delivery_phone }}
+                        </p>
+                        {% else %}
+                        <p class="od-address__line">Address no longer available.</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Payment info -->
+                <div class="od-card">
+                    <div class="od-card__header">
+                        <h2 class="od-card__title">
+                            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="1" y="4" width="16" height="11" rx="1.5"/><path d="M1 8h16"/></svg>
+                            Payment
+                        </h2>
+                    </div>
+                    <div class="od-card__body">
+                        <div class="od-payment-badge">
+                            {{ order.get_payment_method_display }}
+                        </div>
+                        <div class="od-status-badge od-status-badge--{{ order.status|lower|cut:' ' }}">
+                            <span class="od-status-badge__dot" aria-hidden="true"></span>
+                            {{ order.status }}
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

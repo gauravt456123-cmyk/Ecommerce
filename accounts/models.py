@@ -4,6 +4,7 @@ from django.conf import settings
 
 class User(AbstractUser):
     phone_number = models.CharField(max_length=15, unique=True, null=True, blank=True)
+    
 
 class Address(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,related_name='addresses')

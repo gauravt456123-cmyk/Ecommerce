@@ -3,60 +3,223 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Goldify</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goldify — Fine Gold Jewellery</title>
 
-    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <!-- Google Fonts: Cormorant Garamond (display) + DM Sans (body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/style_base.css' %}">
     {% block style %}{% endblock %}
 </head>
 <body>
 
-<!-- NAVBAR -->
-<header class="navbar">
-    <div class="logo">Goldify</div>
+    <!-- ========== ANNOUNCEMENT STRIP ========== -->
+    <div class="announcement-bar">
+        <p>Free shipping on orders above ₹5,000 &nbsp;|&nbsp; Hallmark Certified Gold &nbsp;|&nbsp; Easy 30-Day Returns</p>
+    </div>
 
-    <nav class="nav-links">
-        <a href="/">Home</a>
-        <a href="{% url 'faqs' %}">FAQs</a>
-        <a href="{% url 'products' %}">Products</a>
+    <!-- ========== NAVBAR ========== -->
+    <header class="navbar" id="navbar">
+        <div class="navbar__inner">
 
-        {% if request.user.is_authenticated %}
-            <a href="{% url 'view_cart' %}">
-                <img src="{% static 'core/images/cart.png' %}" alt="Cart" class="cart-icon">
+            <!-- Logo -->
+            <a href="/" class="navbar__logo" aria-label="Goldify Home">
+                <span class="logo-wordmark">Goldify</span>
+                <span class="logo-tagline">Fine Jewellery</span>
             </a>
-            <a href="{% url 'logout' %}">Logout</a>
 
-        {% else %}
-            <a href="{% url 'login' %}">Login / Register</a>
-        {% endif %}
-    </nav>
-</header>
+            <!-- Hamburger (mobile) -->
+            <button class="navbar__hamburger" id="hamburgerBtn" aria-label="Open navigation" aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
 
-<!-- PAGE CONTENT -->
-<main>
-    {% block content %}
+            <!-- Nav Links -->
+            <nav class="navbar__nav" id="navMenu" aria-label="Main navigation">
+                <a href="/" class="nav__link">Home</a>
+                <a href="{% url 'products' %}" class="nav__link">Collections</a>
+                <a href="{% url 'faqs' %}" class="nav__link">FAQs</a>
+            </nav>
+
+            <!-- Nav Actions -->
+
+            <div class="navbar__actions">
+                {% if request.user.is_authenticated %}
+                    <a href="{% url 'view_cart' %}" class="action-icon" aria-label="View Cart">
+                        <svg class="icon-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                            <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
+                            <line x1="3" y1="6" x2="21" y2="6"/>
+                            <path d="M16 10a4 4 0 01-8 0"/>
+                        </svg>
+                        <span class="action-label">Cart</span>
+                    </a>
+
+                    <!-- Profile Dropdown -->
+                    <div class="profile-menu">
+                        <button class="profile-menu__trigger action-icon" aria-label="Account menu" aria-haspopup="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="22" height="22" aria-hidden="true">
+                                <circle cx="12" cy="8" r="4"/>
+                                <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+                            </svg>
+                            <span class="action-label">Account</span>
+                        </button>
+                        <div class="profile-menu__dropdown" role="menu">
+                            <a href="{% url 'my_profile' %}" class="profile-menu__item" role="menuitem">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="15" height="15" aria-hidden="true">
+                                    <circle cx="12" cy="8" r="4"/>
+                                    <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+                                </svg>
+                                Profile
+                            </a>
+                            <a href="{% url 'my_orders' %}" class="profile-menu__item" role="menuitem">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="15" height="15" aria-hidden="true">
+                                    <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/>
+                                    <rect x="9" y="3" width="6" height="4" rx="1"/>
+                                    <line x1="9" y1="12" x2="15" y2="12"/>
+                                    <line x1="9" y1="16" x2="13" y2="16"/>
+                                </svg>
+                                My Orders
+                            </a>
+                            <div class="profile-menu__divider"></div>
+                            <a href="{% url 'logout' %}" class="profile-menu__item profile-menu__item--logout" role="menuitem">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="15" height="15" aria-hidden="true">
+                                    <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/>
+                                    <polyline points="16 17 21 12 16 7"/>
+                                    <line x1="21" y1="12" x2="9" y2="12"/>
+                                </svg>
+                                Logout
+                            </a>
+                        </div>
+                    </div>
+
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn-primary">Login / Register</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile nav overlay -->
+    <div class="nav-overlay" id="navOverlay" aria-hidden="true"></div>
+
+    <!-- ========== PAGE CONTENT ========== -->
+    <main class="main-content">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- ========== FOOTER ========== -->
+    <footer class="footer">
+        <div class="footer__inner">
+
+            <!-- Brand Column -->
+            <div class="footer__col footer__brand">
+                <h2 class="footer__logo">Goldify</h2>
+                <p class="footer__brand-desc">Crafting timeless jewellery since 2010. Every piece is hallmark certified and made with love.</p>
+                <div class="footer__social">
+                    <a href="#" class="social-link" aria-label="Facebook">
+                        <img src="{% static 'core/images/fb_logo.png' %}" alt="Facebook">
+                    </a>
+                    <a href="#" class="social-link" aria-label="Instagram">
+                        <img src="{% static 'core/images/insta_logo.png' %}" alt="Instagram">
+                    </a>
+                    <a href="#" class="social-link" aria-label="Twitter">
+                        <img src="{% static 'core/images/twitter_logo.png' %}" alt="Twitter">
+                    </a>
+                </div>
+            </div>
+
+            <!-- Quick Links Column -->
+            <div class="footer__col">
+                <h3 class="footer__heading">Quick Links</h3>
+                <ul class="footer__links">
+                    <li><a href="/">Home</a></li>
+                    <li><a href="{% url 'products' %}">Collections</a></li>
+                    <li><a href="{% url 'faqs' %}">FAQs</a></li>
+                    {% if request.user.is_authenticated %}
+                        <li><a href="{% url 'view_cart' %}">My Cart</a></li>
+                        <li><a href="{% url 'logout' %}">Logout</a></li>
+                    {% else %}
+                        <li><a href="{% url 'login' %}">Login / Register</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+
+            <!-- About Column -->
+            <div class="footer__col">
+                <h3 class="footer__heading">About Us</h3>
+                <p class="footer__text">We believe jewellery is more than adornment — it is memory, legacy, and identity. Goldify brings you ethically sourced, handcrafted gold pieces for every occasion.</p>
+            </div>
+
+            <!-- Contact Column -->
+            <div class="footer__col">
+                <h3 class="footer__heading">Contact</h3>
+                <ul class="footer__contact">
+                    <li>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.63A2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/></svg>
+                        <span>+91 9876543210</span>
+                    </li>
+                    <li>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                        <span>support@goldify.com</span>
+                    </li>
+                </ul>
+            </div>
+
+        </div>
+
+        <div class="footer__bottom">
+            <p>&copy; {% now "Y" %} Goldify. All rights reserved.</p>
+            <p class="footer__bottom-links">
+                <a href="#">Privacy Policy</a>
+                <span>·</span>
+                <a href="#">Terms of Service</a>
+            </p>
+        </div>
+    </footer>
+
+    <!-- ========== NAVBAR SCROLL + HAMBURGER SCRIPT ========== -->
+    <script>
+        // Sticky navbar shadow on scroll
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            navbar.classList.toggle('navbar--scrolled', window.scrollY > 40);
+        });
+
+        // Mobile hamburger toggle
+        const hamburgerBtn = document.getElementById('hamburgerBtn');
+        const navMenu = document.getElementById('navMenu');
+        const navOverlay = document.getElementById('navOverlay');
+
+        function openMenu() {
+            navMenu.classList.add('navbar__nav--open');
+            navOverlay.classList.add('nav-overlay--visible');
+            hamburgerBtn.setAttribute('aria-expanded', 'true');
+            hamburgerBtn.classList.add('is-open');
+            document.body.classList.add('no-scroll');
+        }
+
+        function closeMenu() {
+            navMenu.classList.remove('navbar__nav--open');
+            navOverlay.classList.remove('nav-overlay--visible');
+            hamburgerBtn.setAttribute('aria-expanded', 'false');
+            hamburgerBtn.classList.remove('is-open');
+            document.body.classList.remove('no-scroll');
+        }
+
+        hamburgerBtn.addEventListener('click', () => {
+            navMenu.classList.contains('navbar__nav--open') ? closeMenu() : openMenu();
+        });
+
+        navOverlay.addEventListener('click', closeMenu);
+    </script>
+
+    {% block script %}
     {% endblock %}
-</main>
-
-<!-- FOOTER -->
-<footer class="footer">
-    <div class="footer-left">
-        <h2>Goldify</h2>
-    </div>
-
-    <div class="footer-center">
-        <p>📞 +91 9876543210</p>
-        <p>✉ support@goldify.com</p>
-    </div>
-
-    <div class="footer-right">
-        <a href="#"><img src="{% static 'core/images/fb_logo.png' %}" alt="Facebook"></a>
-        <a href="#"><img src="{% static 'core/images/insta_logo.png' %}" alt="Instagram"></a>
-        <a href="#"><img src="{% static 'core/images/twitter_logo.png' %}" alt="Twitter"></a>
-    </div>
-</footer>
-
-{% block script %}
-{% endblock %}
 
 </body>
 </html>

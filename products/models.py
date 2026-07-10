@@ -33,6 +33,7 @@ class Product(models.Model):
     stock = models.IntegerField(default=0)
     is_available = models.BooleanField(default=True)
     brand = models.ForeignKey(Brand, on_delete=models.CASCADE)
+    sold_quantity = models.IntegerField(default=0)
 
     category = models.CharField(max_length=10, choices=CATEGORY_CHOICES)
 

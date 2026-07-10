@@ -54,6 +54,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'accounts.middleware.StaffRestrictionMiddleware',    #logout admin user if they try to access non admin sites
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -131,4 +132,16 @@ STATICFILES_DIRS = [
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
+#to tell the framework use accounts.User model for AUTH_USER_MODEL
 AUTH_USER_MODEL = 'accounts.User'
+
+
+#logout automatically after 5 mins
+
+SESSION_COOKIE_AGE = 60000
+
+# Expire when browser closes (optional)
+SESSION_EXPIRE_AT_BROWSER_CLOSE = False
+
+# Save session on every request
+SESSION_SAVE_EVERY_REQUEST = True

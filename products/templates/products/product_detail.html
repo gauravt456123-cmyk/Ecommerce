@@ -7,106 +7,402 @@
 
 {% block content %}
 
+<!-- ═══════════════════════════════════════
+     BREADCRUMB
+═══════════════════════════════════════ -->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+    <div class="breadcrumb__inner">
+        <a href="/" class="breadcrumb__link">Home</a>
+        <span class="breadcrumb__sep" aria-hidden="true">›</span>
+        <a href="{% url 'products' %}" class="breadcrumb__link">Collections</a>
+        <span class="breadcrumb__sep" aria-hidden="true">›</span>
+        <span class="breadcrumb__current" aria-current="page">{{ product.name }}</span>
+    </div>
+</nav>
 
+<!-- ═══════════════════════════════════════
+     MAIN PRODUCT LAYOUT
+═══════════════════════════════════════ -->
 <div class="product-container">
 
-    <!-- LEFT: Image Gallery -->
+    <!-- ── LEFT: Image Gallery ── -->
     <div class="gallery">
 
-        <div class="thumbnails">
+        <!-- Thumbnails strip -->
+        <div class="thumbnails" role="list" aria-label="Product images">
             {% for img in product.images.all %}
-                <img src="{{ img.image.url }}" class="thumb">
+                <button
+                    class="thumb {% if forloop.first %}thumb--active{% endif %}"
+                    data-src="{{ img.image.url }}"
+                    aria-label="View image {{ forloop.counter }}"
+                    role="listitem"
+                    type="button"
+                >
+                    <img src="{{ img.image.url }}" alt="{{ product.name }} image {{ forloop.counter }}">
+                </button>
             {% endfor %}
         </div>
 
+        <!-- Main image -->
         <div class="main-image">
             {% if product.images.first %}
-                <img src="{{ product.images.first.image.url }}" id="mainImage">
+                <div class="main-image__wrap">
+                    <img src="{{ product.images.first.image.url }}" id="mainImage" alt="{{ product.name }}">
+                    <div class="main-image__shine" aria-hidden="true"></div>
+                </div>
             {% endif %}
+            <!-- Purity badge -->
+            <div class="gallery__badge" aria-label="Hallmark certified">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M10 2l1.8 5.5H18l-4.9 3.6 1.8 5.5L10 13.1l-4.9 3.5 1.8-5.5L2 7.5h6.2z"/></svg>
+                BIS Certified
+            </div>
         </div>
 
     </div>
 
-    <!-- RIGHT: Product Details -->
+    <!-- ── RIGHT: Product Details ── -->
     <div class="details">
 
-        <h1>{{ product.name }}</h1>
-
-        <p class="price">₹ {{ product.price }}</p>
-        <p class="tax">Tax included</p>
-
-        <p class="short-desc">{{ product.description|truncatewords:20 }}</p>
-
- <div class="cart-wrapper">
-    
-    {% if cart_item %}
-        <div class="cart-control show">
-            <div class="quantity-box">
-                <a href="{% url 'decrease_quantity' product.id %}" class="qty-btn">−</a>
-                <input type="text" value="{{ cart_item.quantity }}" readonly class="qty-input">
-                <a href="{% url 'increase_quantity' product.id %}" class="qty-btn">+</a>
-            </div>
-            <button class="cart-added">Added ✓</button>
+        <!-- Name & category tag -->
+        <div class="details__header">
+            <span class="details__tag">{{ product.category }}</span>
+            <h1 class="details__name">{{ product.name }}</h1>
         </div>
-    {% else %}
-        <form method="POST" action="{% url 'add_to_cart' product.id %}" class="add-cart-form show">
-            {% csrf_token %}
-            <button class="cart-btn">Add to Cart</button>
-        </form>
-    {% endif %}
 
-</div>
-
-        <!-- Extra Info -->
-        <div class="meta">
-            <p><strong>Category:</strong> {{ product.category }}</p>
-            <p><strong>Weight:</strong> {{ product.weight }} g</p>
-            <p><strong>Purity:</strong> {{ product.purity }}</p>
-            <p><strong>Karat:</strong> {{ product.karat }}</p>
-            <p><strong>Brand:</strong> {{ product.brand }}</p>
+        <!-- Price block -->
+        <div class="details__price-block">
+            <p class="details__price">₹ {{ product.price }}</p>
+            <span class="details__tax">Inclusive of all taxes</span>
         </div>
+
+        <!-- Short description -->
+        <p class="details__short-desc">{{ product.description|truncatewords:20 }}</p>
+
+        <!-- Divider -->
+        <div class="details__divider" aria-hidden="true"></div>
+
+        <!-- Cart controls (AJAX-powered) -->
+
+        <div class="cart-wrapper"
+             id="cartWrapper"
+             data-url-add="{% url 'add_to_cart' product.id %}"
+             data-url-increase="{% url 'increase_quantity' product.id %}"
+             data-url-decrease="{% url 'decrease_quantity' product.id %}"
+             data-csrf="{{ csrf_token }}">
+
+            {% if cart_item %}
+                <!-- Quantity controls: visible -->
+                <div class="cart-control" id="cartControl">
+                    <div class="quantity-box">
+                        <button class="qty-btn" id="btnDecrease" type="button" aria-label="Decrease quantity">−</button>
+                        <input type="text" value="{{ cart_item.quantity }}" readonly class="qty-input" id="qtyInput" aria-label="Current quantity">
+                        <button class="qty-btn" id="btnIncrease" type="button" aria-label="Increase quantity">+</button>
+                    </div>
+                    <button class="cart-added" disabled>
+                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="4 10 8 14 16 6"/></svg>
+                        Added to Cart
+                    </button>
+                </div>
+                <!-- Add form: hidden -->
+                <form class="add-cart-form" id="addCartForm" style="display:none;" aria-hidden="true">
+                    {% csrf_token %}
+                    <button type="submit" class="cart-btn" id="btnAddToCart">
+                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 002 2h10a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="17" y2="6"/><path d="M13 10a3 3 0 01-6 0"/></svg>
+                        Add to Cart
+                    </button>
+                </form>
+
+            {% else %}
+                <!-- Add form: visible -->
+                <form class="add-cart-form" id="addCartForm">
+                    {% csrf_token %}
+                    <button type="submit" class="cart-btn" id="btnAddToCart">
+                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 002 2h10a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="17" y2="6"/><path d="M13 10a3 3 0 01-6 0"/></svg>
+                        Add to Cart
+                    </button>
+                </form>
+                <!-- Quantity controls: hidden -->
+                <div class="cart-control" id="cartControl" style="display:none;" aria-hidden="true">
+                    <div class="quantity-box">
+                        <button class="qty-btn" id="btnDecrease" type="button" aria-label="Decrease quantity">−</button>
+                        <input type="text" value="1" readonly class="qty-input" id="qtyInput" aria-label="Current quantity">
+                        <button class="qty-btn" id="btnIncrease" type="button" aria-label="Increase quantity">+</button>
+                    </div>
+                    <button class="cart-added" disabled>
+                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="4 10 8 14 16 6"/></svg>
+                        Added to Cart
+                    </button>
+                </div>
+            {% endif %}
+
+        </div>
+
+        <!-- Toast notification -->
+        <div class="cart-toast" id="cartToast" aria-live="polite" aria-atomic="true"></div>
+
+        <!-- Meta attributes -->
+        <ul class="meta" aria-label="Product specifications">
+            <li class="meta__item">
+                <span class="meta__label">Category</span>
+                <span class="meta__value">{{ product.category }}</span>
+            </li>
+            <li class="meta__item">
+                <span class="meta__label">Weight</span>
+                <span class="meta__value">{{ product.weight }} g</span>
+            </li>
+            <li class="meta__item">
+                <span class="meta__label">Purity</span>
+                <span class="meta__value">{{ product.purity }}</span>
+            </li>
+            <li class="meta__item">
+                <span class="meta__label">Karat</span>
+                <span class="meta__value">{{ product.karat }}</span>
+            </li>
+            <li class="meta__item">
+                <span class="meta__label">Brand</span>
+                <span class="meta__value">{{ product.brand }}</span>
+            </li>
+        </ul>
 
     </div>
-
 </div>
 
-<!-- Tabs Section -->
+<!-- ═══════════════════════════════════════
+     TABS SECTION
+═══════════════════════════════════════ -->
 <div class="tabs">
+    <div class="tabs__inner">
 
-    <div class="tab-buttons">
-        <button onclick="showTab('desc')">Description</button>
-        <button onclick="showTab('details')">Product Details</button>
+        <div class="tab-buttons" role="tablist" aria-label="Product information">
+            <button
+                class="tab-btn tab-btn--active"
+                role="tab"
+                aria-selected="true"
+                aria-controls="desc"
+                id="tab-btn-desc"
+                onclick="showTab('desc', this)"
+                type="button"
+            >Description</button>
+            <button
+                class="tab-btn"
+                role="tab"
+                aria-selected="false"
+                aria-controls="details"
+                id="tab-btn-details"
+                onclick="showTab('details', this)"
+                type="button"
+            >Product Details</button>
+        </div>
+
+        <div id="desc" class="tab-content tab-content--active" role="tabpanel" aria-labelledby="tab-btn-desc">
+            <p>{{ product.description }}</p>
+        </div>
+
+        <div id="details" class="tab-content" role="tabpanel" aria-labelledby="tab-btn-details" hidden>
+            <p><strong>Purpose:</strong> {{ product.purpose }}</p>
+        </div>
+
     </div>
-
-    <div id="desc" class="tab-content active">
-        <p>{{ product.description }}</p>
-    </div>
-
-    <div id="details" class="tab-content">
-        <p><strong>Purpose:</strong> {{ product.purpose }}</p>
-    </div>
-
 </div>
-
-
 
 {% endblock %}
 
 {% block script %}
 <script>
-    // Thumbnail click change image
-    document.querySelectorAll('.thumb').forEach(img => {
-        img.addEventListener('click', function() {
-            document.getElementById('mainImage').src = this.src;
-        });
+/* ================================================================
+   GOLDIFY — product_detail.js (inline)
+   AJAX cart controls + thumbnail switcher + tabs
+   ================================================================ */
+
+// ── Thumbnail switcher ─────────────────────────────────────────
+const thumbs  = document.querySelectorAll('.thumb');
+const mainImg = document.getElementById('mainImage');
+
+thumbs.forEach(btn => {
+    btn.addEventListener('click', function () {
+        mainImg.src = this.dataset.src;
+        thumbs.forEach(t => t.classList.remove('thumb--active'));
+        this.classList.add('thumb--active');
+    });
+});
+
+// ── Tab switcher ───────────────────────────────────────────────
+function showTab(tabId, clickedBtn) {
+    document.querySelectorAll('.tab-content').forEach(panel => {
+        panel.classList.remove('tab-content--active');
+        panel.hidden = true;
+    });
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('tab-btn--active');
+        btn.setAttribute('aria-selected', 'false');
+    });
+    const panel = document.getElementById(tabId);
+    panel.classList.add('tab-content--active');
+    panel.hidden = false;
+    clickedBtn.classList.add('tab-btn--active');
+    clickedBtn.setAttribute('aria-selected', 'true');
+}
+
+// ── AJAX Cart ──────────────────────────────────────────────────
+(function () {
+
+    const wrapper     = document.getElementById('cartWrapper');
+    const cartControl = document.getElementById('cartControl');
+    const addCartForm = document.getElementById('addCartForm');
+    const qtyInput    = document.getElementById('qtyInput');
+    const btnIncrease = document.getElementById('btnIncrease');
+    const btnDecrease = document.getElementById('btnDecrease');
+    const toast       = document.getElementById('cartToast');
+
+    const CSRF        = wrapper.dataset.csrf;
+    const URL_ADD     = wrapper.dataset.urlAdd;
+    const URL_INC     = wrapper.dataset.urlIncrease;
+    const URL_DEC     = wrapper.dataset.urlDecrease;
+
+    // ── Toast helper ─────────────────────────────────────────
+    let toastTimer = null;
+
+    function showToast(message, type = 'success') {
+        // type: 'success' | 'error' | 'info'
+        toast.textContent = message;
+        toast.className   = `cart-toast cart-toast--${type} cart-toast--visible`;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+            toast.classList.remove('cart-toast--visible');
+        }, 2800);
+    }
+
+    // ── Switch between form ↔ quantity control ────────────────
+    function showControl() {
+        addCartForm.style.display  = 'none';
+        addCartForm.setAttribute('aria-hidden', 'true');
+        cartControl.style.display  = 'flex';
+        cartControl.removeAttribute('aria-hidden');
+    }
+
+    function showForm() {
+        cartControl.style.display  = 'none';
+        cartControl.setAttribute('aria-hidden', 'true');
+        addCartForm.style.display  = 'flex';
+        addCartForm.removeAttribute('aria-hidden');
+    }
+
+    // ── Generic AJAX helper (GET — Django views redirect after mutating) ──
+    // We request with fetch but tell the server we want JSON via a header.
+    // Your Django views should detect X-Requested-With: XMLHttpRequest
+    // and return JsonResponse({'quantity': n}) instead of redirect.
+    async function cartRequest(url) {
+        try {
+            const res = await fetch(url, {
+                method:  'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken':      CSRF,
+                },
+                credentials: 'same-origin',
+            });
+
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+            const data = await res.json();
+            return data;  // expects { quantity: <int> }
+
+        } catch (err) {
+            console.error('[Goldify cart]', err);
+            showToast('Something went wrong. Please try again.', 'error');
+            return null;
+        }
+    }
+
+    // ── Add to Cart (intercept form submit) ───────────────────
+    // Cache the original button HTML once so we can always restore it.
+    const btnAdd         = document.getElementById('btnAddToCart');
+    const btnAddOrigHTML = btnAdd.innerHTML;
+
+    function resetAddBtn() {
+        btnAdd.disabled  = false;
+        btnAdd.innerHTML = btnAddOrigHTML;
+    }
+
+    addCartForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        // Loading state — use a span so the SVG is untouched
+        btnAdd.disabled  = true;
+        btnAdd.innerHTML = '<span style="letter-spacing:0.12em">Adding…</span>';
+
+        try {
+            const res = await fetch(URL_ADD, {
+                method:  'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken':      CSRF,
+                },
+                credentials: 'same-origin',
+            });
+
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+            const data = await res.json();
+            qtyInput.value = data.quantity ?? 1;
+
+            // Reset button BEFORE hiding the form, so it's clean if shown again
+            resetAddBtn();
+            showControl();
+            showToast('Added to cart ✓', 'success');
+
+        } catch (err) {
+            console.error('[Goldify cart]', err);
+            showToast('Could not add to cart. Please try again.', 'error');
+            resetAddBtn();
+        }
     });
 
-    // Tabs
-    function showTab(tabId) {
-        document.querySelectorAll('.tab-content').forEach(tab => {
-            tab.classList.remove('active');
-        });
-        document.getElementById(tabId).classList.add('active');
-    }
+    // ── Increase quantity ─────────────────────────────────────
+    btnIncrease.addEventListener('click', async function () {
+        btnIncrease.disabled = true;
+
+        const data = await cartRequest(URL_INC);
+
+        if (data !== null) {
+            qtyInput.value = data.quantity;
+
+            // Micro-animation: pulse the input
+            qtyInput.classList.add('qty-input--pulse');
+            setTimeout(() => qtyInput.classList.remove('qty-input--pulse'), 300);
+
+            showToast(`Quantity updated to ${data.quantity}`, 'info');
+        }
+
+        btnIncrease.disabled = false;
+    });
+
+    // ── Decrease quantity ─────────────────────────────────────
+    btnDecrease.addEventListener('click', async function () {
+        btnDecrease.disabled = true;
+
+        const data = await cartRequest(URL_DEC);
+
+        if (data !== null) {
+            if (data.quantity === 0 || data.removed === true) {
+                // Item removed — switch back to Add button in a clean state
+                qtyInput.value = 1;
+                resetAddBtn();   // ensure button is enabled + has icon
+                showForm();
+                showToast('Removed from cart', 'info');
+            } else {
+                qtyInput.value = data.quantity;
+
+                qtyInput.classList.add('qty-input--pulse');
+                setTimeout(() => qtyInput.classList.remove('qty-input--pulse'), 300);
+
+                showToast(`Quantity updated to ${data.quantity}`, 'info');
+            }
+        }
+
+        btnDecrease.disabled = false;
+    });
+
+})();
 </script>
 {% endblock %}

@@ -1,0 +1,2 @@
+1. Create a schedular to fetch daily prices of gold and silver
+2. Display the 3 most ordered product from the website in the hero section of the website.

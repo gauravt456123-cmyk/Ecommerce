@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block style %}
+<link rel="stylesheet" href="{% static 'orders/css/style_order_successful.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<!-- ═══════════════════════════════════════
+     SUCCESS SECTION
+═══════════════════════════════════════ -->
+<section class="success-section">
+    <div class="success-section__inner">
+
+        <!-- Animated checkmark -->
+        <div class="success-icon" aria-hidden="true">
+            <svg class="success-icon__ring" viewBox="0 0 100 100">
+                <circle class="success-icon__ring-bg" cx="50" cy="50" r="44"/>
+                <circle class="success-icon__ring-fill" cx="50" cy="50" r="44"/>
+            </svg>
+            <svg class="success-icon__check" viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="14 27 23 36 40 18"/>
+            </svg>
+        </div>
+
+        <!-- Heading -->
+        <div class="success-copy">
+            <div class="success-eyebrow-row" aria-hidden="true">
+                <span class="section-rule"></span>
+                <span class="section-eyebrow">Order Confirmed</span>
+                <span class="section-rule"></span>
+            </div>
+            <h1 class="success-heading">Your Order is Placed!</h1>
+            <p class="success-sub">
+                Thank you for choosing Goldify. Your hallmark certified gold will be carefully packed and dispatched within 24 hours.
+            </p>
+
+            {% if order_id %}
+            <div class="success-order-id">
+                Order ID &nbsp;·&nbsp; <span>#{{ order_id }}</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Info cards -->
+        <div class="success-cards">
+
+            <div class="success-card">
+                <div class="success-card__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12H3l9-9 9 9h-2"/><path d="M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg>
+                </div>
+                <h3 class="success-card__title">Delivery</h3>
+                <p class="success-card__desc">Your order will be delivered in 3–5 business days, fully insured.</p>
+            </div>
+
+            <div class="success-card">
+                <div class="success-card__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </div>
+                <h3 class="success-card__title">Hallmark Certified</h3>
+                <p class="success-card__desc">Every piece ships with a BIS certificate of authenticity.</p>
+            </div>
+
+            <div class="success-card">
+                <div class="success-card__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                </div>
+                <h3 class="success-card__title">Confirmation Email</h3>
+                <p class="success-card__desc">A confirmation with your order details has been sent to your email.</p>
+            </div>
+
+        </div>
+
+        <!-- CTA buttons -->
+        <div class="success-actions">
+            <a href="{% url 'products' %}" class="success-btn success-btn--primary">
+                Continue Shopping
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>
+            </a>
+            <a href="/" class="success-btn success-btn--ghost">
+                Back to Home
+            </a>
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

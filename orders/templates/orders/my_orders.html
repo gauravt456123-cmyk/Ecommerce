@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block style %}
+<link rel="stylesheet" href="{% static 'orders/css/style_my_orders.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<!-- ═══════════════════════════════════════
+     PAGE HERO
+═══════════════════════════════════════ -->
+<section class="orders-hero">
+    <div class="orders-hero__glow" aria-hidden="true"></div>
+    <div class="orders-hero__inner">
+        <div class="orders-hero__label-row" aria-hidden="true">
+            <span class="section-rule"></span>
+            <span class="section-eyebrow">Account</span>
+            <span class="section-rule"></span>
+        </div>
+        <h1 class="orders-hero__heading">My Orders</h1>
+        <p class="orders-hero__sub">Track and review all your Goldify purchases.</p>
+    </div>
+    <div class="orders-hero__rule" aria-hidden="true"></div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     ORDERS LIST
+═══════════════════════════════════════ -->
+<section class="orders-section">
+    <div class="orders-section__inner">
+
+        {% if orders %}
+        <div class="orders-list">
+            {% for order in orders %}
+
+            <div class="order-group">
+
+                <!-- Order ID label above each order's items -->
+                <div class="order-group__id">
+                    Order ID &nbsp;·&nbsp; #{{ order.id }}
+                    &nbsp;&nbsp;
+                    <span class="order-date">{{ order.order_date|date:"d M Y" }}</span>
+                </div>
+
+                <!-- One row per item in this order -->
+                {% for item in order.items.all %}
+                <a href="{% url 'order_detail' order.id %}" class="order-row" aria-label="View order #{{ order.id }} details">
+
+                    <!-- Product image -->
+                    <div class="order-row__img-wrap">
+                        {% if item.product.images.first %}
+                            <img src="{{ item.product.images.first.image.url }}" alt="{{ item.product.name }}" loading="lazy">
+                        {% endif %}
+                    </div>
+
+                    <!-- Status + date -->
+                    <div class="order-row__info">
+                        <span class="order-row__status order-row__status--{{ order.status|lower|cut:' ' }}">
+                            {{ order.status }}
+                        </span>
+                        <span class="order-row__date">{{ order.order_date|date:"D, d M Y" }}</span>
+                    </div>
+
+                    <!-- Arrow -->
+                    <div class="order-row__arrow" aria-hidden="true">
+                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M8 5l5 5-5 5"/>
+                        </svg>
+                    </div>
+
+                </a>
+                {% endfor %}
+
+            </div>
+
+            {% endfor %}
+        </div>
+
+        {% else %}
+        <div class="orders-empty">
+            <div class="orders-empty__icon" aria-hidden="true">
+                <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1">
+                    <rect x="12" y="8" width="40" height="50" rx="3"/>
+                    <path d="M22 8V6a2 2 0 014 0v2M34 8V6a2 2 0 014 0v2"/>
+                    <line x1="20" y1="28" x2="44" y2="28"/>
+                    <line x1="20" y1="36" x2="36" y2="36"/>
+                </svg>
+            </div>
+            <h2 class="orders-empty__heading">No orders yet</h2>
+            <p class="orders-empty__sub">You haven't placed any orders. Start exploring our collection.</p>
+            <a href="{% url 'products' %}" class="orders-empty__btn">
+                Browse Collections
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <path d="M4 10h12M11 5l5 5-5 5"/>
+                </svg>
+            </a>
+        </div>
+        {% endif %}
+
+    </div>
+</section>
+
+{% endblock %}

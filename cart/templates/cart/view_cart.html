@@ -7,50 +7,309 @@
 
 {% block content %}
 
-<h2 class="cart-title">Your Cart</h2>
+<!-- ═══════════════════════════════════════
+     PAGE HEADER
+═══════════════════════════════════════ -->
+<section class="cart-hero">
+    <div class="cart-hero__glow" aria-hidden="true"></div>
+    <div class="cart-hero__inner">
+        <div class="cart-hero__label-row" aria-hidden="true">
+            <span class="section-rule"></span>
+            <span class="section-eyebrow">Your Selection</span>
+            <span class="section-rule"></span>
+        </div>
+        <h1 class="cart-hero__heading">Shopping Cart</h1>
+    </div>
+    <div class="cart-hero__rule" aria-hidden="true"></div>
+</section>
 
-{% if cart and cart.items.all %}
-    <div class="cart-container">
+<!-- ═══════════════════════════════════════
+     CART CONTENT
+═══════════════════════════════════════ -->
+<section class="cart-section">
+    <div class="cart-section__inner">
 
-        {% for item in cart.items.all %}
-        <div class="cart-item">
-            
-            <!-- Product Image -->
-            <img src="{{ item.product.images.first.image.url }}" class="cart-img">
+        {% if cart and cart.items.all %}
 
-            <!-- Product Info -->
-            <div class="cart-details">
-                <h3>{{ item.product.name }}</h3>
-                <p>₹{{ item.product.price }}</p>
+        <div class="cart-layout">
+
+            <!-- ── LEFT: Cart Items ── -->
+            <div class="cart-items" id="cartItems">
+
+                <!-- Column headers -->
+                <div class="cart-header" aria-hidden="true">
+                    <span class="cart-header__product">Product</span>
+                    <span class="cart-header__price">Price</span>
+                    <span class="cart-header__qty">Quantity</span>
+                    <span class="cart-header__total">Total</span>
+                </div>
+
+                {% for item in cart.items.all %}
+                <div class="cart-item" id="cartItem-{{ item.product.id }}" data-product-id="{{ item.product.id }}">
+
+                    <!-- Product: image + name (single grid cell under "Product" header) -->
+                    <div class="cart-details">
+                        <div class="cart-item__img-wrap">
+                            <img
+                                src="{{ item.product.images.first.image.url }}"
+                                alt="{{ item.product.name }}"
+                                class="cart-img"
+                                loading="lazy"
+                            >
+                        </div>
+                        <a href="{% url 'product_detail' item.product.id %}" class="cart-details__name">
+                            {{ item.product.name }}
+                        </a>
+                    </div>
+
+                    <!-- Unit price (desktop) -->
+                    <div class="cart-item__price" aria-label="Unit price">
+                        ₹ {{ item.product.price }}
+                    </div>
+
+                    <!-- Quantity controls (AJAX) -->
+                    <div class="quantity-box"
+                         data-url-increase="{% url 'increase_quantity' item.product.id %}"
+                         data-url-decrease="{% url 'decrease_quantity' item.product.id %}"
+                         data-csrf="{{ csrf_token }}">
+                        <button class="qty-btn" data-action="decrease" type="button" aria-label="Decrease quantity">−</button>
+                        <input type="text" value="{{ item.quantity }}" readonly class="qty-input" aria-label="Quantity">
+                        <button class="qty-btn" data-action="increase" type="button" aria-label="Increase quantity">+</button>
+                    </div>
+
+                    <!-- Item total -->
+                    <div class="item-total" id="itemTotal-{{ item.product.id }}" aria-label="Item total">
+                        ₹ <span class="item-total__value">{{ item.total_price }}</span>
+                    </div>
+
+                </div>
+                {% endfor %}
+
             </div>
 
-            <!-- Quantity Controls -->
-            <div class="quantity-box">
-                <a href="{% url 'decrease_quantity' item.product.id %}" class="qty-btn">−</a>
-                <input type="text" value="{{ item.quantity }}" readonly class="qty-input">
-                <a href="{% url 'increase_quantity' item.product.id %}" class="qty-btn">+</a>
-            </div>
+            <!-- ── RIGHT: Order Summary ── -->
+            <aside class="cart-summary" aria-label="Order summary">
+                <h2 class="cart-summary__heading">Order Summary</h2>
 
-            <!-- Total -->
-            <div class="item-total">
-                ₹{{ item.total_price }}
-            </div>
+                <div class="cart-summary__rows">
+                    <div class="cart-summary__row">
+                        <span>Subtotal</span>
+                        <span id="summarySubtotal">₹ {{ cart.total_price }}</span>
+                    </div>
+                    <div class="cart-summary__row">
+                        <span>Shipping</span>
+                        <span class="cart-summary__free">Free</span>
+                    </div>
+                    <div class="cart-summary__row">
+                        <span>Tax</span>
+                        <span>Included</span>
+                    </div>
+                </div>
+
+                <div class="cart-summary__divider" aria-hidden="true"></div>
+
+                <div class="cart-summary__total">
+                    <span>Total</span>
+                    <span id="summaryTotal">₹ {{ cart.total_price }}</span>
+                </div>
+
+                <a href="{% url 'select_address' %}" class="checkout-btn" id="checkoutBtn">
+                    Proceed to Checkout
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                        <path d="M4 10h12M11 5l5 5-5 5"/>
+                    </svg>
+                </a>
+
+                <a href="{% url 'products' %}" class="cart-summary__continue">
+                    ← Continue Shopping
+                </a>
+
+                <div class="cart-summary__trust">
+                    <div class="trust-pill">
+                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M8 1l1.5 4.5H14l-4 3 1.5 4.5L8 10.5 4.5 13 6 8.5 2 5.5h4.5z"/></svg>
+                        BIS Certified
+                    </div>
+                    <div class="trust-pill">
+                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="1" y="4" width="14" height="10" rx="1.5"/><path d="M1 7h14"/></svg>
+                        Secure Payment
+                    </div>
+                    <div class="trust-pill">
+                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M8 1l1.5 4.5H14l-4 3 1.5 4.5L8 10.5"/><path d="M2 5.5h4.5L8 1"/></svg>
+                        Free Shipping
+                    </div>
+                </div>
+            </aside>
 
         </div>
-        {% endfor %}
 
-        <!-- Cart Total -->
-        <div class="cart-summary">
-            <h3>Total: ₹{{ cart.total_price }}</h3>
-            
-            <a href="{% url 'select_address' %}" class="checkout-btn">
-                Proceed to Checkout
+        {% else %}
+
+        <!-- ── Empty cart state ── -->
+        <div class="empty-cart">
+            <div class="empty-cart__icon" aria-hidden="true">
+                <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1">
+                    <path d="M6 8h7l8 32h26l6-22H18"/>
+                    <circle cx="26" cy="52" r="3"/>
+                    <circle cx="44" cy="52" r="3"/>
+                </svg>
+            </div>
+            <h2 class="empty-cart__heading">Your cart is empty</h2>
+            <p class="empty-cart__sub">Discover our collection of certified gold and silver pieces.</p>
+            <a href="{% url 'products' %}" class="empty-cart__btn">
+                Browse Collections
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>
             </a>
         </div>
+
+        {% endif %}
+
     </div>
+</section>
 
-{% else %}
-    <p class="empty-cart">Your cart is empty 🛒</p>
-{% endif %}
+<!-- Toast notification -->
+<div class="cart-toast" id="cartToast" aria-live="polite" aria-atomic="true"></div>
 
+{% endblock %}
+
+{% block script %}
+<script>
+/* ================================================================
+   GOLDIFY — view_cart AJAX quantity controls
+   Each .quantity-box is self-contained with its own URLs.
+   Totals and summary are updated in-place without any reload.
+   ================================================================ */
+
+(function () {
+
+    // ── Toast ─────────────────────────────────────────────────
+    const toast = document.getElementById('cartToast');
+    let toastTimer = null;
+
+    function showToast(message, type = 'info') {
+        toast.textContent = message;
+        toast.className   = `cart-toast cart-toast--${type} cart-toast--visible`;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('cart-toast--visible'), 2800);
+    }
+
+    // ── Format currency ───────────────────────────────────────
+    function formatPrice(value) {
+        // value comes from Django as a Decimal string e.g. "165000.00"
+        const n = parseFloat(value);
+        return n.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+    }
+
+    // ── Update cart summary totals ───────────────────────────
+    function updateSummary(cartTotal) {
+        const formatted = '₹ ' + formatPrice(cartTotal);
+        document.getElementById('summarySubtotal').textContent = formatted;
+        document.getElementById('summaryTotal').textContent    = formatted;
+    }
+
+    // ── Remove a cart row smoothly ────────────────────────────
+    function removeCartRow(productId) {
+        const row = document.getElementById(`cartItem-${productId}`);
+        if (!row) return;
+
+        row.style.transition = 'opacity 0.3s ease, transform 0.3s ease, max-height 0.4s ease';
+        row.style.opacity    = '0';
+        row.style.transform  = 'translateX(24px)';
+        row.style.overflow   = 'hidden';
+        row.style.maxHeight  = row.offsetHeight + 'px';
+
+        setTimeout(() => {
+            row.style.maxHeight = '0';
+            row.style.marginBottom = '0';
+            row.style.padding = '0';
+        }, 300);
+
+        setTimeout(() => {
+            row.remove();
+
+            // If no items left — reload to show empty state
+            const remaining = document.querySelectorAll('.cart-item');
+            if (remaining.length === 0) {
+                window.location.reload();
+            }
+        }, 700);
+    }
+
+    // ── AJAX request helper ───────────────────────────────────
+    async function cartRequest(url, csrf) {
+        try {
+            const res = await fetch(url, {
+                method:  'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken':      csrf,
+                },
+                credentials: 'same-origin',
+            });
+
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return await res.json();
+
+        } catch (err) {
+            console.error('[Goldify cart]', err);
+            showToast('Something went wrong. Please try again.', 'error');
+            return null;
+        }
+    }
+
+    // ── Wire up every quantity box ────────────────────────────
+    document.querySelectorAll('.quantity-box').forEach(box => {
+        const productId  = box.closest('.cart-item').dataset.productId;
+        const qtyInput   = box.querySelector('.qty-input');
+        const csrf       = box.dataset.csrf;
+        const urlInc     = box.dataset.urlIncrease;
+        const urlDec     = box.dataset.urlDecrease;
+
+        box.querySelectorAll('.qty-btn').forEach(btn => {
+            btn.addEventListener('click', async function () {
+
+                // Disable both buttons during request
+                box.querySelectorAll('.qty-btn').forEach(b => b.disabled = true);
+
+                const isIncrease    = this.dataset.action === 'increase';
+                const url           = isIncrease ? urlInc : urlDec;
+                const currentQty    = parseInt(qtyInput.value, 10);
+                const willBeRemoved = !isIncrease && currentQty <= 1;
+
+                const data = await cartRequest(url, csrf);
+
+                if (data !== null) {
+                    // Removal: explicit flag, quantity=0, or we pre-knew qty was 1
+                    if (data.removed === true || data.quantity === 0 ) {
+                        showToast('Item removed from cart', 'info');
+                        removeCartRow(productId);
+                        if (data.cart_total !== undefined) {
+                            updateSummary(data.cart_total);
+                        }
+                    } else {
+                        qtyInput.value = data.quantity;
+
+                        qtyInput.classList.add('qty-input--pulse');
+                        setTimeout(() => qtyInput.classList.remove('qty-input--pulse'), 300);
+
+                        if (data.item_total !== undefined) {
+                            const totalEl = document.querySelector(`#itemTotal-${productId} .item-total__value`);
+                            if (totalEl) totalEl.textContent = formatPrice(data.item_total);
+                        }
+
+                        if (data.cart_total !== undefined) {
+                            updateSummary(data.cart_total);
+                        }
+
+                        showToast(`Quantity updated to ${data.quantity}`, 'info');
+                    }
+                } 
+
+                // Re-enable buttons (only if row wasn't removed)
+                box.querySelectorAll('.qty-btn').forEach(b => b.disabled = false);
+            });
+        });
+    });
+
+})();
+</script>
 {% endblock %}

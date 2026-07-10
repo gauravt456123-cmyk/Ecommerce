@@ -1,0 +1,354 @@
+/* ============================================================
+   GOLDIFY — style_order_success.css
+   Order Success Page — extends style_base.css design language
+   ============================================================ */
+
+/* ── Shared utilities ────────────────────────────────────── */
+.section-eyebrow {
+    font-family: var(--font-body);
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--clr-gold);
+}
+
+.section-rule {
+    display: block;
+    width: 40px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--clr-gold), transparent);
+    flex-shrink: 0;
+}
+
+/* ── 1. SECTION LAYOUT ───────────────────────────────────── */
+.success-section {
+    min-height: calc(100vh - var(--navbar-h) - 200px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--sp-2xl) 0;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Ambient background glow */
+.success-section::before {
+    content: '';
+    position: absolute;
+    top: 10%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 700px;
+    height: 700px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(200,165,90,0.06) 0%, transparent 65%);
+    pointer-events: none;
+}
+
+.success-section__inner {
+    position: relative;
+    z-index: 1;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 var(--sp-lg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: var(--sp-xl);
+}
+
+/* ── 2. ANIMATED CHECKMARK ───────────────────────────────── */
+.success-icon {
+    position: relative;
+    width: 96px;
+    height: 96px;
+    flex-shrink: 0;
+}
+
+.success-icon__ring {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+/* Background ring */
+.success-icon__ring-bg {
+    fill: none;
+    stroke: var(--clr-surface-2);
+    stroke-width: 4;
+}
+
+/* Animated gold fill ring */
+.success-icon__ring-fill {
+    fill: none;
+    stroke: var(--clr-gold);
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: 276.46;   /* 2π × 44 */
+    stroke-dashoffset: 276.46;
+    animation: drawRing 0.8s 0.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* Checkmark on top of ring */
+.success-icon__check {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 40px;
+    height: 40px;
+    stroke: var(--clr-gold);
+    stroke-dasharray: 60;
+    stroke-dashoffset: 60;
+    animation: drawCheck 0.4s 0.9s ease forwards;
+}
+
+/* ── 3. COPY BLOCK ───────────────────────────────────────── */
+.success-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-sm);
+    animation: fadeSlideUp 0.6s 0.5s ease both;
+}
+
+.success-eyebrow-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-md);
+    margin-bottom: var(--sp-xs);
+}
+
+.success-heading {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 300;
+    color: var(--clr-text);
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+}
+
+.success-sub {
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    color: var(--clr-text-muted);
+    font-weight: 300;
+    line-height: 1.8;
+    max-width: 480px;
+}
+
+/* Order ID pill */
+.success-order-id {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-xs);
+    margin-top: var(--sp-xs);
+    padding: 0.4rem 1.1rem;
+    border: 1px solid var(--clr-border);
+    border-radius: 2px;
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    color: var(--clr-text-muted);
+}
+
+.success-order-id span {
+    color: var(--clr-gold);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+}
+
+/* ── 4. INFO CARDS ───────────────────────────────────────── */
+.success-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--sp-md);
+    width: 100%;
+    animation: fadeSlideUp 0.6s 0.65s ease both;
+}
+
+.success-card {
+    background-color: var(--clr-surface);
+    border: 1px solid var(--clr-border);
+    border-radius: var(--radius-md);
+    padding: var(--sp-lg) var(--sp-md);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-sm);
+    text-align: center;
+    transition: border-color var(--transition), transform var(--transition-slow), box-shadow var(--transition-slow);
+    position: relative;
+    overflow: hidden;
+}
+
+/* Gold top accent line */
+.success-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--clr-gold), transparent);
+    transition: width var(--transition-slow);
+}
+
+.success-card:hover::before {
+    width: 70%;
+}
+
+.success-card:hover {
+    border-color: rgba(200,165,90,0.3);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4), 0 0 20px rgba(200,165,90,0.08);
+}
+
+.success-card__icon {
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--clr-border);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.success-card__icon svg {
+    width: 22px;
+    height: 22px;
+    stroke: var(--clr-gold);
+    opacity: 0.8;
+    display: block;
+}
+
+.success-card:hover .success-card__icon {
+    border-color: rgba(200,165,90,0.4);
+    box-shadow: 0 0 14px rgba(200,165,90,0.15);
+}
+
+.success-card__title {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 400;
+    color: var(--clr-text);
+}
+
+.success-card__desc {
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    color: var(--clr-text-muted);
+    font-weight: 300;
+    line-height: 1.7;
+}
+
+/* ── 5. CTA BUTTONS ──────────────────────────────────────── */
+.success-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-md);
+    flex-wrap: wrap;
+    justify-content: center;
+    animation: fadeSlideUp 0.6s 0.8s ease both;
+}
+
+.success-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-sm);
+    padding: 0.85rem 2rem;
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    transition: background-color var(--transition), color var(--transition), border-color var(--transition), box-shadow var(--transition), gap var(--transition);
+}
+
+.success-btn svg {
+    width: 15px;
+    height: 15px;
+    min-width: 15px;
+    display: block;
+    transition: transform var(--transition);
+}
+
+.success-btn--primary {
+    background-color: var(--clr-gold);
+    color: var(--clr-black);
+    border: 1px solid var(--clr-gold);
+}
+
+.success-btn--primary:hover {
+    background-color: transparent;
+    color: var(--clr-gold);
+    box-shadow: 0 0 28px rgba(200,165,90,0.2);
+    gap: calc(var(--sp-sm) + 4px);
+}
+
+.success-btn--primary:hover svg {
+    transform: translateX(3px);
+}
+
+.success-btn--ghost {
+    background-color: transparent;
+    color: var(--clr-text-muted);
+    border: 1px solid var(--clr-border);
+}
+
+.success-btn--ghost:hover {
+    color: var(--clr-gold);
+    border-color: var(--clr-gold);
+}
+
+/* ── 6. Keyframes ────────────────────────────────────────── */
+@keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes drawRing {
+    to { stroke-dashoffset: 0; }
+}
+
+@keyframes drawCheck {
+    to { stroke-dashoffset: 0; }
+}
+
+/* ── 7. Responsive ───────────────────────────────────────── */
+@media (max-width: 700px) {
+    .success-cards {
+        grid-template-columns: 1fr;
+        max-width: 380px;
+    }
+
+    .success-section__inner {
+        padding: 0 var(--sp-md);
+    }
+
+    .success-actions {
+        flex-direction: column;
+        width: 100%;
+        max-width: 320px;
+    }
+
+    .success-btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .success-icon {
+        width: 80px;
+        height: 80px;
+    }
+}

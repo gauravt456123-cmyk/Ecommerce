@@ -6,100 +6,202 @@
 {% endblock %}
 
 {% block content %}
-<div class="container order-review-container">
 
-    <!-- 🔹 Page Title -->
-    <h2 class="page-title">Order Review</h2>
-
-    <div class="order-grid">
-
-        <!-- 🛒 LEFT: Cart Items -->
-        <div class="order-items">
-
-            <h3>Items</h3>
-
-            {% for item in cart_items %}
-            <div class="item-card">
-                <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
-
-                <div class="item-info">
-                    <h4>{{ item.product.name }}</h4>
-                    <p>Quantity: {{ item.quantity }}</p>
-                    <p>Price: ₹{{ item.product.price }}</p>
-                </div>
-
-                <div class="item-total">
-                    ₹{{ item.total_price }}
-                </div>
-            </div>
-            {% empty %}
-            <p>No items in cart.</p>
-            {% endfor %}
-
+<!-- ═══════════════════════════════════════
+     PAGE HERO
+═══════════════════════════════════════ -->
+<section class="review-hero">
+    <div class="review-hero__glow" aria-hidden="true"></div>
+    <div class="review-hero__inner">
+        <div class="review-hero__label-row" aria-hidden="true">
+            <span class="section-rule"></span>
+            <span class="section-eyebrow">Almost There</span>
+            <span class="section-rule"></span>
         </div>
-
-        <!-- 💳 RIGHT: Summary -->
-        <div class="order-summary">
-
-            <!-- 🏠 Address -->
-            <div class="summary-box">
-                <h3>Delivery Address</h3>
-                <p>{{ address.name }}</p>
-                <p>{{ address.street }}</p>
-                <p>{{ address.city }}, {{ address.state }}</p>
-                <p>{{ address.pincode }}</p>
-
-                <a href="{% url 'select_address' %}" class="change-link">
-                    Change Address
-                </a>
-            </div>
-
-            <!-- 🎟️ Coupon -->
-            <div class="summary-box">
-                <h3>Apply Coupon</h3>
-
-                <form method="POST">
-                    {% csrf_token %}
-                    <div class="coupon-box">
-                        <input type="text" name="coupon" placeholder="Enter coupon code">
-                        <button type="submit">Apply</button>
-                    </div>
-                </form>
-
-                {% if discount %}
-                <p class="success-msg">Coupon applied! ₹{{ discount }} off</p>
-                {% endif %}
-            </div>
-
-            <!-- 💰 Price Details -->
-            <div class="summary-box">
-                <h3>Price Details</h3>
-
-                <div class="price-row">
-                    <span>Total</span>
-                    <span>₹{{ total_price }}</span>
-                </div>
-
-                <div class="price-row discount">
-                    <span>Discount</span>
-                    <span>- ₹{{ discount }}</span>
-                </div>
-
-                <hr>
-
-                <div class="price-row final">
-                    <span>Final Price</span>
-                    <span>₹{{ final_price }}</span>
-                </div>
-
-                <a href="{% url 'place_order' %}" class="place-order-btn">
-                    Place Order
-                </a>
-            </div>
-
-        </div>
-
+        <h1 class="review-hero__heading">Order Review</h1>
+        <p class="review-hero__sub">Review your items and confirm delivery details before payment.</p>
     </div>
 
-</div>
+    <!-- Checkout step indicator -->
+    <div class="checkout-steps">
+        <div class="step step--done">
+            <div class="step__dot">
+                <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="2 7 5.5 10.5 12 4"/></svg>
+            </div>
+            <span class="step__label">Cart</span>
+        </div>
+        <div class="step__line step__line--done" aria-hidden="true"></div>
+        <div class="step step--done">
+            <div class="step__dot">
+                <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="2 7 5.5 10.5 12 4"/></svg>
+            </div>
+            <span class="step__label">Address</span>
+        </div>
+        <div class="step__line step__line--done" aria-hidden="true"></div>
+        <div class="step step--active">
+            <div class="step__dot"></div>
+            <span class="step__label">Review</span>
+        </div>
+        <div class="step__line" aria-hidden="true"></div>
+        <div class="step">
+            <div class="step__dot"></div>
+            <span class="step__label">Payment</span>
+        </div>
+    </div>
+
+    <div class="review-hero__rule" aria-hidden="true"></div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     ORDER GRID
+═══════════════════════════════════════ -->
+<section class="review-section">
+    <div class="review-section__inner">
+        <div class="order-grid">
+
+            <!-- ══ LEFT: Cart Items ══ -->
+            <div class="order-items">
+
+                <h2 class="panel-heading">
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 002 2h10a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="17" y2="6"/><path d="M13 10a3 3 0 01-6 0"/></svg>
+                    Items in Your Order
+                </h2>
+
+                <div class="items-list">
+                    {% for item in cart_items %}
+                    <div class="item-card">
+                        <div class="item-card__img-wrap">
+                            <img src="{{ item.product.images.first.image.url }}" alt="{{ item.product.name }}" loading="lazy">
+                        </div>
+
+                        <div class="item-info">
+                            <h4 class="item-info__name">{{ item.product.name }}</h4>
+                            <span class="item-info__qty">Qty: {{ item.quantity }}</span>
+                            <span class="item-info__unit">₹ {{ item.product.price }} / pc</span>
+                        </div>
+
+                        <div class="item-card__total">
+                            ₹ {{ item.total_price }}
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="items-empty">
+                        <p>No items in cart.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+
+            </div>
+
+            <!-- ══ RIGHT: Summary Sidebar ══ -->
+            <aside class="order-summary" aria-label="Order summary">
+
+                <!-- Delivery Address -->
+                <div class="summary-box">
+                    <div class="summary-box__header">
+                        <h3 class="summary-box__title">
+                            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M9 1C5.686 1 3 3.686 3 7c0 4.5 6 10 6 10S15 11.5 15 7c0-3.314-2.686-6-6-6z"/><circle cx="9" cy="7" r="2"/></svg>
+                            Delivery Address
+                        </h3>
+                        <a href="{% url 'select_address' %}" class="change-link">Change</a>
+                    </div>
+                    <div class="summary-box__body">
+                        <p class="address-name">{{ address.name }}</p>
+                        <p class="address-line">{{ address.street }}</p>
+                        <p class="address-line">{{ address.city }}, {{ address.state }}</p>
+                        <p class="address-line">{{ address.pincode }}</p>
+                    </div>
+                </div>
+
+                <!-- Coupon -->
+                <div class="summary-box">
+                    <div class="summary-box__header">
+                        <h3 class="summary-box__title">
+                            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="1" y="5" width="16" height="8" rx="1.5"/><path d="M6 5v8M12 5v8"/></svg>
+                            Apply GiftCard
+                        </h3>
+                    </div>
+                    <div class="summary-box__body">
+                        <form method="POST" class="coupon-form">
+                            {% csrf_token %}
+                            <div class="coupon-box">
+                                <input
+                                    type="text"
+                                    name="giftcard"
+                                    placeholder="Enter GiftCard"
+                                    class="coupon-input"
+                                    autocomplete="off"
+                                    spellcheck="false"
+                                >
+                                <input
+                                    type="text"
+                                    name="pin"
+                                    placeholder="Enter PIN"
+                                    class="coupon-input"
+                                    autocomplete="off"
+                                    spellcheck="false"
+                                >
+                                </div>
+                            <button type="submit" class="coupon-btn">Apply</button>
+                        </form>
+                        {% if discount %}
+                        <div class="coupon-success">
+                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="2 8 6 12 14 4"/></svg>
+                            Coupon applied! ₹{{ discount }} off
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Price Details -->
+                <div class="summary-box summary-box--price">
+                    <div class="summary-box__header">
+                        <h3 class="summary-box__title">
+                            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="9" cy="9" r="8"/><path d="M9 5v4l3 3"/></svg>
+                            Price Details
+                        </h3>
+                    </div>
+                    <div class="summary-box__body">
+
+                        <div class="price-row">
+                            <span>Subtotal</span>
+                            <span>₹ {{ total_price }}</span>
+                        </div>
+
+                        <div class="price-row price-row--discount">
+                            <span>Discount</span>
+                            <span class="price-row__discount-val">− ₹ {{ discount }}</span>
+                        </div>
+
+                        <div class="price-row">
+                            <span>Shipping</span>
+                            <span class="price-row__free">Free</span>
+                        </div>
+
+                        <div class="price-divider" aria-hidden="true"></div>
+
+                        <div class="price-row price-row--final">
+                            <span>Total Payable</span>
+                            <span>₹ {{ final_price }}</span>
+                        </div>
+
+                        <a href="{% url 'make_payment' %}" class="pay-btn">
+                            Proceed to Pay
+                            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>
+                        </a>
+
+                        <p class="pay-note">
+                            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="1" y="4" width="12" height="8" rx="1"/><path d="M1 7h12"/></svg>
+                            Secured by 256-bit SSL encryption
+                        </p>
+
+                    </div>
+                </div>
+
+            </aside>
+
+        </div>
+    </div>
+</section>
+
 {% endblock %}

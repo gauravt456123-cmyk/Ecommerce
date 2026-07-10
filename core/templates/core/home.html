@@ -1,77 +1,216 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block style%}
+{% block style %}
     <link rel="stylesheet" href="{% static 'core/css/style_home.css' %}">
 {% endblock %}
 
 {% block content %}
 
-<!-- HERO SECTION -->
+<!-- ═══════════════════════════════════════
+     HERO SECTION
+═══════════════════════════════════════ -->
 <section class="hero">
-    <div class="hero-overlay">
-        <div class="hero-content">
-            <h2>Live Prices</h2>
+    <!-- Decorative grain overlay -->
+    <div class="hero__grain" aria-hidden="true"></div>
 
-            <div class="price-box">
-                <p>Gold</p>
-                <span>₹ 6,500 / gram</span>
+    <!-- Radial gold ambient glow -->
+    <div class="hero__glow" aria-hidden="true"></div>
+
+    <div class="hero__inner">
+
+        <!-- Left: editorial headline -->
+        <div class="hero__copy">
+            <span class="hero__eyebrow">Live Market Prices</span>
+            <h1 class="hero__headline">
+                Gold &amp; Silver,<br>
+                <em>Always Honest.</em>
+            </h1>
+            <p class="hero__sub">
+                Transparent pricing. Hallmark certified. Delivered to your door.
+            </p>
+            <a href="{% url 'products' %}" class="hero__cta">
+                Explore Collection
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>
+            </a>
+        </div>
+
+        <!-- Right: live price ticker -->
+        <div class="hero__prices">
+            <div class="price-card" aria-label="Gold price">
+                <div class="price-card__metal">
+                    <span class="price-card__dot price-card__dot--gold" aria-hidden="true"></span>
+                    <span class="price-card__label">Gold</span>
+                </div>
+                <div class="price-card__value">₹&thinsp;{{Gold_price}}</div>
+                <div class="price-card__unit">per gram · 24K</div>
+                <div class="price-card__bar" aria-hidden="true">
+                    <div class="price-card__fill price-card__fill--gold"></div>
+                </div>
             </div>
 
-            <div class="price-box">
-                <p>Silver</p>
-                <span>₹ 80 / gram</span>
+            <div class="price-card" aria-label="Silver price">
+                <div class="price-card__metal">
+                    <span class="price-card__dot price-card__dot--silver" aria-hidden="true"></span>
+                    <span class="price-card__label">Silver</span>
+                </div>
+                <div class="price-card__value">₹&thinsp;{{Silver_price}}</div>
+                <div class="price-card__unit">per gram · 999</div>
+                <div class="price-card__bar" aria-hidden="true">
+                    <div class="price-card__fill price-card__fill--silver"></div>
+                </div>
             </div>
+
+            <p class="price-card__disclaimer">
+                Prices updated in real-time. Inclusive of GST.
+            </p>
+        </div>
+
+    </div>
+
+    <!-- Decorative horizontal rule -->
+    <div class="hero__rule" aria-hidden="true"></div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     TRUST STRIP
+═══════════════════════════════════════ -->
+<section class="trust-strip" aria-label="Trust signals">
+    <div class="trust-strip__inner">
+        <div class="trust-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>BIS Hallmark Certified</span>
+        </div>
+        <div class="trust-divider" aria-hidden="true"></div>
+        <div class="trust-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            <span>Encrypted Payments</span>
+        </div>
+        <div class="trust-divider" aria-hidden="true"></div>
+        <div class="trust-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12H3l9-9 9 9h-2M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg>
+            <span>Insured Delivery</span>
+        </div>
+        <div class="trust-divider" aria-hidden="true"></div>
+        <div class="trust-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 1118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span>Pan-India Shipping</span>
         </div>
     </div>
 </section>
 
-<!-- MOST LOVED ITEMS -->
-<section class="most-loved">
-    <h2>Most Loved Items</h2>
+<!-- ═══════════════════════════════════════
+     MOST LOVED ITEMS
+═══════════════════════════════════════ -->
+<section class="loved" aria-labelledby="loved-heading">
+    <div class="loved__header">
+        <div class="loved__label-row" aria-hidden="true">
+            <span class="section-rule"></span>
+            <span class="section-eyebrow">Curated Picks</span>
+            <span class="section-rule"></span>
+        </div>
+        <h2 class="section-heading" id="loved-heading">Most Loved Items</h2>
+        <p class="section-sub">Handpicked by our customers. Crafted for eternity.</p>
+    </div>
 
-    <div class="product-container">
-        <div class="product-card">
-            <img src="{% static 'core/images/gold_coin.jpg' %}" alt="Product">
-            <h3>Gold Coin 10g</h3>
-            <p>₹ 165,000</p>
+    <div class="product-grid">
+        
+        {% for product in products %}
+            <article class="product-card">
+                <div class="product-card__img-wrap">
+                    <img src="{{ product.images.first.image.url }}" alt= {{product.name}} loading="lazy">
+                    <div class="product-card__shine" aria-hidden="true"></div>
+                </div>
+                <div class="product-card__body">
+                    <span class="product-card__tag">{{product.karat}}</span>
+                    <h3 class="product-card__name">{{product.name}}</h3>
+                    <p class="product-card__price">₹ {{product.price}}</p>
+                </div>
+            </article>
+        {% endfor %}
+
+
+
+    </div>
+
+    <div class="loved__footer">
+        <a href="{% url 'products' %}" class="btn-outline-gold">
+            View All Collections
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>
+        </a>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     WHY CHOOSE GOLDIFY
+═══════════════════════════════════════ -->
+<section class="why" aria-labelledby="why-heading">
+    <div class="why__bg-pattern" aria-hidden="true"></div>
+
+    <div class="why__inner">
+        <div class="why__header">
+            <div class="loved__label-row" aria-hidden="true">
+                <span class="section-rule"></span>
+                <span class="section-eyebrow">Our Promise</span>
+                <span class="section-rule"></span>
+            </div>
+            <h2 class="section-heading" id="why-heading">Why Choose Goldify</h2>
+            <p class="section-sub">Every promise we make is backed by generations of trust.</p>
         </div>
 
-        <div class="product-card">
-            <img src="{% static 'core/images/silver_coin.jpg' %}" alt="Product">
-            <h3>Silver Coin 20g</h3>
-            <p>₹ 1,600</p>
-        </div>
+        <div class="why-grid">
 
-        <div class="product-card">
-            <img src="{% static 'core/images/laxmi_mata_idol.jpg' %}" alt="Product">
-            <h3>Laxmi Mata Idol 70g</h3>
-            <p>₹ 11,32,500</p>
+            <div class="why-card">
+                <div class="why-card__icon" aria-hidden="true">
+                    <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.2">
+                        <circle cx="20" cy="20" r="17"/>
+                        <path d="M20 10l2.5 7.5H30l-6 4.5 2.5 7.5L20 25l-6.5 4.5 2.5-7.5L10 17.5h7.5z"/>
+                    </svg>
+                </div>
+                <h3 class="why-card__title">100% Purity</h3>
+                <p class="why-card__desc">Certified gold and silver coins with BIS hallmarking. No compromise on quality, ever.</p>
+            </div>
+
+            <div class="why-card why-card--featured">
+                <div class="why-card__icon" aria-hidden="true">
+                    <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.2">
+                        <rect x="6" y="12" width="28" height="20" rx="3"/>
+                        <path d="M6 18h28"/>
+                        <path d="M13 24h6M24 24h3"/>
+                    </svg>
+                </div>
+                <h3 class="why-card__title">Secure Payment</h3>
+                <p class="why-card__desc">Safe, encrypted transactions with multiple payment gateways. Your money is always protected.</p>
+            </div>
+
+            <div class="why-card">
+                <div class="why-card__icon" aria-hidden="true">
+                    <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.2">
+                        <path d="M5 20h30M25 10l10 10-10 10"/>
+                        <path d="M15 14l-5 3v6l5 3"/>
+                    </svg>
+                </div>
+                <h3 class="why-card__title">Fast Delivery</h3>
+                <p class="why-card__desc">Quick and fully insured shipping across India. Your gold arrives safe and on time.</p>
+            </div>
+
         </div>
     </div>
 </section>
 
-<!-- WHY CHOOSE SECTION -->
-<section class="why">
-    <h2>Why Choose Goldify</h2>
-
-    <div class="why-container">
-        <div class="why-card">
-            <h3>100% Purity</h3>
-            <p>Certified gold and silver coins.</p>
+<!-- ═══════════════════════════════════════
+     CTA BANNER
+═══════════════════════════════════════ -->
+<section class="cta-banner" aria-label="Call to action">
+    <div class="cta-banner__inner">
+        <div class="cta-banner__copy">
+            <h2 class="cta-banner__heading">Start Your Gold Journey Today</h2>
+            <p class="cta-banner__sub">Browse our complete collection of certified gold and silver products.</p>
         </div>
-
-        <div class="why-card">
-            <h3>Secure Payment</h3>
-            <p>Safe and encrypted transactions.</p>
-        </div>
-
-        <div class="why-card">
-            <h3>Fast Delivery</h3>
-            <p>Quick and insured shipping.</p>
-        </div>
+        <a href="{% url 'products' %}" class="cta-banner__btn">
+            Shop Now
+        </a>
     </div>
 </section>
-
 
 {% endblock %}

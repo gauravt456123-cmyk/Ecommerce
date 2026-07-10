@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block style %}
+    <link rel="stylesheet" href="{% static 'payments/css/style_payment.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<!-- ═══════════════════════════════════════
+     PAGE HERO
+═══════════════════════════════════════ -->
+<section class="payment-hero">
+    <div class="payment-hero__glow" aria-hidden="true"></div>
+    <div class="payment-hero__inner">
+        <div class="payment-hero__label-row" aria-hidden="true">
+            <span class="section-rule"></span>
+            <span class="section-eyebrow">Final Step</span>
+            <span class="section-rule"></span>
+        </div>
+        <h1 class="payment-hero__heading">Payment</h1>
+        <p class="payment-hero__sub">Choose your preferred payment method to complete the order.</p>
+    </div>
+
+    <!-- Checkout step indicator -->
+    <div class="checkout-steps">
+        <div class="step step--done">
+            <div class="step__dot">
+                <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="2 7 5.5 10.5 12 4"/></svg>
+            </div>
+            <span class="step__label">Cart</span>
+        </div>
+        <div class="step__line step__line--done" aria-hidden="true"></div>
+        <div class="step step--done">
+            <div class="step__dot">
+                <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="2 7 5.5 10.5 12 4"/></svg>
+            </div>
+            <span class="step__label">Address</span>
+        </div>
+        <div class="step__line step__line--done" aria-hidden="true"></div>
+        <div class="step step--done">
+            <div class="step__dot">
+                <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="2 7 5.5 10.5 12 4"/></svg>
+            </div>
+            <span class="step__label">Review</span>
+        </div>
+        <div class="step__line step__line--done" aria-hidden="true"></div>
+        <div class="step step--active">
+            <div class="step__dot"></div>
+            <span class="step__label">Payment</span>
+        </div>
+    </div>
+
+    <div class="payment-hero__rule" aria-hidden="true"></div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     PAYMENT GRID
+═══════════════════════════════════════ -->
+<section class="payment-section">
+    <div class="payment-section__inner">
+        <div class="payment-grid">
+
+            <!-- ══ LEFT: Order Summary ══ -->
+            <div class="payment-summary">
+
+                <div class="summary-box">
+                    <div class="summary-box__header">
+                        <h3 class="summary-box__title">
+                            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 4h12l-1.5 8H4.5z"/><circle cx="7" cy="15" r="1"/><circle cx="12" cy="15" r="1"/></svg>
+                            Order Summary
+                        </h3>
+                    </div>
+                    <div class="summary-box__body">
+
+                        <div class="price-row">
+                            <span>Subtotal</span>
+                            <span>₹ {{ total_price }}</span>
+                        </div>
+
+                        <div class="price-row price-row--discount">
+                            <span>Discount</span>
+                            <span class="price-row__discount-val">− ₹ {{ discount }}</span>
+                        </div>
+
+                        <div class="price-row">
+                            <span>Shipping</span>
+                            <span class="price-row__free">Free</span>
+                        </div>
+
+                        <div class="price-divider" aria-hidden="true"></div>
+
+                        <div class="price-row price-row--final">
+                            <span>Amount Payable</span>
+                            <span>₹ {{ final_price }}</span>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Trust badges -->
+                <div class="payment-trust">
+                    <div class="trust-item">
+                        <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M9 1l8 4v5a8 8 0 01-16 0V5z"/></svg>
+                        Fully Insured
+                    </div>
+                    <div class="trust-item">
+                        <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="1" y="4" width="16" height="11" rx="1.5"/><path d="M1 8h16"/></svg>
+                        256-bit SSL
+                    </div>
+                    <div class="trust-item">
+                        <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M9 1l1.5 5H16l-4.5 3.3 1.5 5L9 11.2 5.5 14.3 7 9.3 2.5 6H8z"/></svg>
+                        BIS Certified
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ══ RIGHT: Payment Options ══ -->
+            <div class="payment-options">
+
+                <div class="summary-box">
+                    <div class="summary-box__header">
+                        <h3 class="summary-box__title">
+                            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="1" y="4" width="16" height="11" rx="1.5"/><path d="M1 8h16"/><path d="M5 12h3"/></svg>
+                            Select Payment Method
+                        </h3>
+                    </div>
+                    <div class="summary-box__body">
+
+                        <form method="POST" class="payment-form" id="paymentForm">
+                            {% csrf_token %}
+
+                            <div class="payment-methods">
+
+                                <label class="payment-method" for="pay-cod">
+                                    <input
+                                        type="radio"
+                                        name="payment_method"
+                                        value="cod"
+                                        id="pay-cod"
+                                        required
+                                    >
+                                    <div class="payment-method__inner">
+                                        <div class="payment-method__check" aria-hidden="true">
+                                            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="2 7 5.5 10.5 12 4"/></svg>
+                                        </div>
+                                        <div class="payment-method__icon" aria-hidden="true">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 14h4"/></svg>
+                                        </div>
+                                        <div class="payment-method__info">
+                                            <span class="payment-method__name">Cash on Delivery</span>
+                                            <span class="payment-method__desc">Pay in cash when your order arrives</span>
+                                        </div>
+                                    </div>
+                                </label>
+
+                                <label class="payment-method" for="pay-online">
+                                    <input
+                                        type="radio"
+                                        name="payment_method"
+                                        value="online"
+                                        id="pay-online"
+                                    >
+                                    <div class="payment-method__inner">
+                                        <div class="payment-method__check" aria-hidden="true">
+                                            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="2 7 5.5 10.5 12 4"/></svg>
+                                        </div>
+                                        <div class="payment-method__icon" aria-hidden="true">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                                        </div>
+                                        <div class="payment-method__info">
+                                            <span class="payment-method__name">Online Payment</span>
+                                            <span class="payment-method__desc">UPI, cards, net banking — fast &amp; secure</span>
+                                        </div>
+                                    </div>
+                                </label>
+
+                            </div>
+
+                            <button type="submit" class="confirm-btn">
+                                Confirm &amp; Pay
+                                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>
+                            </button>
+
+                            <p class="payment-secure-note">
+                                <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M7 1l6 3v4a6 6 0 01-12 0V4z"/></svg>
+                                Your payment is protected by 256-bit SSL encryption
+                            </p>
+
+                        </form>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}

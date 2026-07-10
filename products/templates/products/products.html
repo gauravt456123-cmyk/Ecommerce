@@ -7,22 +7,71 @@
 
 {% block content %}
 
-<section class="product-page">
-    <h1 class="product-title">Our Products</h1>
-
-    <div class="product-grid">
-        {% for product in products %}
-
-        <!-- PRODUCT CARD -->
-        <a href="{% url 'product_detail' product.id %}" class="product-card-link">
-        <div class="product-card">
-            <img src="{{ product.images.first.image.url }}" alt="{{product.name}}">
-            <h3>{{product.name}}</h3>
-            <p>₹ {{ product.price }}</p>
+<!-- ═══════════════════════════════════════
+     PAGE HEADER
+═══════════════════════════════════════ -->
+<section class="products-hero">
+    <div class="products-hero__glow" aria-hidden="true"></div>
+    <div class="products-hero__inner">
+        <div class="products-hero__label-row" aria-hidden="true">
+            <span class="section-rule"></span>
+            <span class="section-eyebrow">Goldify</span>
+            <span class="section-rule"></span>
         </div>
-        </a>
+        <h1 class="products-hero__heading">Our Collections</h1>
+        <p class="products-hero__sub">Handcrafted gold and silver, hallmark certified for every occasion.</p>
+    </div>
+    <div class="products-hero__rule" aria-hidden="true"></div>
+</section>
 
-        {% endfor %}
+<!-- ═══════════════════════════════════════
+     PRODUCT GRID
+═══════════════════════════════════════ -->
+<section class="product-page" aria-label="Product listings">
+    <div class="product-page__inner">
+
+        {% if products %}
+        <div class="product-grid">
+            {% for product in products %}
+
+            <a href="{% url 'product_detail' product.id %}" class="product-card-link" aria-label="{{ product.name }}">
+                <article class="product-card">
+                    <div class="product-card__img-wrap">
+                        <img
+                            src="{{ product.images.first.image.url }}"
+                            alt="{{ product.name }}"
+                            loading="lazy"
+                        >
+                        <div class="product-card__shine" aria-hidden="true"></div>
+                        <div class="product-card__overlay" aria-hidden="true">
+                            <span class="product-card__view-label">View Details</span>
+                        </div>
+                    </div>
+                    <div class="product-card__body">
+                        <span class="product-card__tag">Gold &middot; Certified</span>
+                        <h3 class="product-card__name">{{ product.name }}</h3>
+                        <p class="product-card__price">₹ {{ product.price }}</p>
+                    </div>
+                </article>
+            </a>
+
+            {% endfor %}
+        </div>
+
+        {% else %}
+        <!-- Empty state -->
+        <div class="products-empty">
+            <div class="products-empty__icon" aria-hidden="true">
+                <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1">
+                    <circle cx="32" cy="32" r="28"/>
+                    <path d="M22 32h20M32 22v20"/>
+                </svg>
+            </div>
+            <h2 class="products-empty__heading">No Products Yet</h2>
+            <p class="products-empty__sub">Our collection is being curated. Please check back soon.</p>
+            <a href="/" class="products-empty__btn">Back to Home</a>
+        </div>
+        {% endif %}
 
     </div>
 </section>
